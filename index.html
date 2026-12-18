@@ -195,7 +195,7 @@ if (!window.THREE) {
 } else {
 
 /* ---------- состояние ---------- */
-const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[], nap:[], rev:[], gsc:[]};
+const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[], nap:[], rev:[], gsc:[], eggs:[], fox:0, orphan:0};
 let s = JSON.parse(JSON.stringify(DEF));
 let playing = false, dlg = null, near = null, yaw = 0, pitch = 0.42, dist = 8, faceT = Math.PI, walkT = 0, lastPage = 1097;
 const K = {}, joy = {x:0, y:0};
@@ -391,6 +391,7 @@ function label(text, o = {}) {
   return sp;
 }
 
+const FOXS = [[-22, 19], [3, 31.5], [-25, -56], [-67, -33], [44, 45]];
 /* ---------- деревья, камни, цветы ---------- */
 const crystalsData = [
   {w:(EN ? "fresh bread" : 'свежий хлеб'), x:-14, z:-33, good:1, n:(EN ? "The bakery's main query. Thousands of people search for it every month: it's a high-volume query." : 'Главный запрос пекарни. Его ищут тысячи людей каждый месяц: это высокочастотный запрос.')},
@@ -419,6 +420,8 @@ const crystalsData = [
     if (segD(x, z, 8, 12, 30, 37) < 3.5 || Math.hypot(x - 37, z - 38) < 10) return false;
     if (Math.hypot(x - 44, z - 4) < 9) return false;
     if (segD(x, z, -4, 16, -35, 34) < 3.5 || Math.hypot(x + 42, z - 34) < 10) return false;
+    if (Math.hypot(x - 50, z + 42) < 12 || segD(x, z, 4, -40, 46, -40) < 2.6 || Math.hypot(x - 22, z - 56) < 9) return false;
+    for (const q of FOXS) if (Math.hypot(x - q[0], z - q[1]) < 2.8) return false;
     for (const c of crystalsData) if (Math.hypot(x - c.x, z - c.z) < 3.4) return false;
     for (const q of pts) if (Math.hypot(q.x - x, q.z - z) < 2.6) return false;
     return Math.hypot(x, z) < 104;
@@ -621,6 +624,8 @@ function person(o) {
 }
 const P = person({body:0x3768d8, hat:'hair', hatC:0x5a3a22, cape:0xff8c42, scarf:0xff8c42, legs:0x2b2540});
 const player = P.g; scene.add(player);
+const foxHat = new THREE.Group(); P.rig.add(foxHat); foxHat.visible = false;
+for (const sd of [-1, 1]) { const e = mesh(new THREE.ConeGeometry(.15, .38, 4), M(0xff7a2a), sd * .24, 2.78, -.02, foxHat); e.rotation.z = -sd * .25; mesh(new THREE.ConeGeometry(.08, .22, 4), M(0xfff1e0), sd * .24, 2.76, .05, foxHat).rotation.z = -sd * .25; }
 
 function spider() {
   const g = new THREE.Group(), legs = [];
@@ -1358,6 +1363,196 @@ function fwUpdate(dt, zone, p) {
   if (!live && !on && !rockets.length) fw.visible = false;
 }
 
+/* ---------- Пасхалки ---------- */
+function hasEgg(k) { return s.eggs.includes(k); }
+function gotEgg(k, msg) { if (hasEgg(k)) return; s.eggs.push(k); save(); setTimeout(() => toast('🥚 ' + (EN ? 'Secret found! A secret lesson was added to the journal (J).' : 'Секрет найден! В журнале (J) появился секретный урок.') + (msg ? ' ' + msg : '')), 400); }
+// пещера 404
+{
+  const x = 54, z = -46, g = new THREE.Group(); g.position.set(x, H(x, z) - 1, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
+  const rk = mesh(new THREE.DodecahedronGeometry(5, 1), M(0x7d7a86), 0, 2, -1, g); rk.scale.set(1.2, .85, 1);
+  mesh(new THREE.DodecahedronGeometry(2.6, 0), M(0x6f6a75), -4.5, 1, .8, g);
+  mesh(new THREE.DodecahedronGeometry(2.2, 0), M(0x8a8796), 4.4, .8, 1, g);
+  const hole = mesh(new THREE.CircleGeometry(1.9, 16), new THREE.MeshBasicMaterial({color:0x07060c}), 0, 2.1, 3.85, g); hole.scale.y = 1.25;
+  const sg = new THREE.Group(); sg.position.set(2.6, 0, 4.6); sg.rotation.z = .12; g.add(sg);
+  mesh(new THREE.CylinderGeometry(.08, .08, 1.8, 6), M(0x6b4226), 0, .9, 0, sg);
+  const l = label('404 · Not Found', {h:.45, bg:'rgba(196,38,46,.92)'}); l.position.y = 2.1; sg.add(l);
+  cols.push({x, z, r:5.2});
+}
+const orphan = new THREE.Group(); scene.add(orphan);
+{
+  mesh(new THREE.BoxGeometry(.95, 1.25, .06), M(0xfbfaf4), 0, 0, 0, orphan);
+  const fold = mesh(new THREE.BoxGeometry(.3, .3, .07), M(0xdedbd0), .33, .48, .01, orphan); fold.rotation.z = Math.PI / 4;
+  for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(.6 - (i % 2) * .2, .04, .07), M(0xa9b4c8), -.05, -.12 - i * .14, .01, orphan);
+  for (const sd of [-1, 1]) mesh(new THREE.SphereGeometry(.07, 8, 6), M(0x1d1a2b), sd * .18, .28, .05, orphan);
+  orphan.userData.tears = [-1, 1].map(sd => { const m = mesh(new THREE.SphereGeometry(.05, 6, 5), M(0x6ac8ff, {emissive:0x3a98e0, emissiveIntensity:1.5}), sd * .18, .2, .07, orphan); m.castShadow = false; return m; });
+  const lb = label('/recepty-2019', {h:.36, bg:'rgba(90,96,120,.92)'}); lb.position.y = 1.05; orphan.add(lb);
+  const ok = label('/recepty ✔', {h:.36, bg:'rgba(46,160,120,.95)'}); ok.position.y = 1.05; ok.visible = false; orphan.add(ok);
+  orphan.userData.lb = lb; orphan.userData.ok = ok;
+}
+const ORPH = EN ? 'Lost page' : 'Потерянная страница';
+function placeOrphan() {
+  const st = s.orphan | 0, x = st === 2 ? 5.5 : 50.5, z = st === 2 ? 11.5 : -41.5;
+  orphan.position.set(x, ground(x, z) + 1.1, z);
+  orphan.userData.lb.visible = st !== 2; orphan.userData.ok.visible = st === 2;
+}
+function orphanAct() {
+  const st = s.orphan | 0;
+  if (st === 2) return talk([{s:ORPH, t:EN ? 'Now the home page links to me, and I\'m in sitemap.xml! Crawly drops by every day. Thank you, Keeper!' : 'Теперь на меня ссылается главная, и я есть в sitemap.xml! Кроули заходит ко мне каждый день. Спасибо, Хранитель!'}]);
+  if (st === 1) return talk([{s:ORPH, t:EN ? 'I\'m right behind you! Take me to the village square, please.' : 'Я иду за тобой! Отведи меня на деревенскую площадь, пожалуйста.'}]);
+  talk([
+    {s:ORPH, t:EN ? '*sniff* Hello... I\'m the page <b>/recepty-2019</b>. A great recipe page, honestly! But nobody links to me. Not the menu, not other pages.' : '*всхлип* Здравствуй... Я страница <b>/recepty-2019</b>. Хорошая, с рецептами! Но на меня никто не ссылается: ни меню, ни другие страницы.'},
+    {s:ORPH, t:EN ? 'The robot only walks along links, so it never comes here. I\'m an <b>orphan page</b>. People can\'t find me either.' : 'Робот ходит только по ссылкам, поэтому сюда не заглядывает. Я <b>страница-сирота</b>. И люди меня не находят.'},
+    {s:ORPH, t:EN ? 'Will you take me to the village? There someone will surely link to me.' : 'Отведёшь меня в деревню? Там на меня точно кто-нибудь сошлётся.'}
+  ], () => { s.orphan = 1; save(); toast(EN ? 'The lost page follows you. Lead it to the village square' : 'Потерянная страница идёт за вами. Отведите её на площадь'); });
+}
+function orphanHome() {
+  s.orphan = 2; placeOrphan(); beep(660, .2, 'triangle', .06, 990);
+  talk([
+    {s:EL, t:EN ? 'Who is this? A lost recipe page! We\'ll put a link to it right on the home page and add it to <b>sitemap.xml</b>.' : 'Кто это у нас? Потерянная страница с рецептами! Поставим на неё ссылку прямо с главной и добавим в <b>sitemap.xml</b>.'},
+    {s:ORPH, t:EN ? 'I\'m found! Thank you, Keeper!' : 'Меня нашли! Спасибо, Хранитель!'}
+  ], () => gotEgg('orphan'));
+}
+// кладбище старых SEO-приёмов
+const graveData = [
+  [EN ? 'Hidden white text' : 'Белый текст на белом', EN ? 'Here lies Hidden Text, white on white. Robots saw it, people didn\'t. Penalized in its prime.' : 'Здесь покоится Скрытый Текст, белый на белом. Робот его видел, люди нет. Наказан в расцвете сил.'],
+  [EN ? 'Link directories' : 'Каталоги ссылок', EN ? 'Here lie the Link Directories. Ten thousand links, zero visitors.' : 'Здесь покоятся Каталоги Ссылок. Десять тысяч ссылок, ноль посетителей.'],
+  [EN ? 'Doorways' : 'Дорвеи', EN ? 'Here lie the Doorways: pages for robots that sent people somewhere else. Banned forever.' : 'Здесь покоятся Дорвеи: страницы для робота, которые отправляли людей совсем в другое место. Забанены навечно.'],
+  [EN ? 'Link exchange' : 'Обмен ссылками', EN ? '"You link to me, I link to you." Rest in peace, Link Exchange. The search engine noticed.' : '«Ты мне ссылку, я тебе ссылку». Покойся с миром, Обмен Ссылками. Поисковик всё заметил.']
+];
+const graves = graveData.map((d, i) => {
+  const x = 17 + (i % 2) * 6, z = 53 + Math.floor(i / 2) * 5, g = new THREE.Group(); g.position.set(x, H(x, z), z); g.rotation.y = Math.PI; scene.add(g);
+  mesh(new THREE.BoxGeometry(1.2, 1.5, .3), M(0x9a96a3), 0, .75, 0, g);
+  mesh(new THREE.CylinderGeometry(.6, .6, .3, 12, 1, false, 0, Math.PI), M(0x9a96a3), 0, 1.5, 0, g).rotation.x = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(.7, .08, .05), M(0x5d5863), 0, 1.25, .17, g); mesh(new THREE.BoxGeometry(.08, .5, .05), M(0x5d5863), 0, 1.25, .17, g);
+  const l = label('R.I.P. ' + d[0], {h:.32, bg:'rgba(60,56,70,.9)'}); l.position.y = 2.3; g.add(l);
+  cols.push({x, z, r:.8});
+  return {g, w:d[0], n:d[1]};
+});
+{
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = 20 + Math.cos(a) * 7.5, z = 55.5 + Math.sin(a) * 6; if (Math.abs(a - Math.PI * 1.5) < .3) continue; mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 5), M(0x2a2830), x, H(x, z) + .6, z); }
+  const l = label(EN ? 'Graveyard of old SEO tricks' : 'Кладбище старых SEO-приёмов', {h:.55, bg:'rgba(40,36,50,.9)'}); l.position.set(20, H(20, 49) + 3.2, 49); scene.add(l);
+}
+const ghostMat = new THREE.MeshStandardMaterial({color:0xdfe8ff, transparent:true, opacity:.5, emissive:0x8aa0ff, emissiveIntensity:.8, depthWrite:false});
+const GH = person({body:0xffffff, hat:'wizard', hatC:0xffffff, beard:1});
+GH.g.traverse(o => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; } });
+const ghost = GH.g; scene.add(ghost);
+{ const l = label('<meta name="keywords">', {h:.4, bg:'rgba(90,100,170,.85)'}); l.position.y = 3.6; ghost.add(l); }
+function ghostAct() {
+  talk([
+    {s:'<meta keywords>', t:EN ? 'Boooo... I am the ghost of the <b>meta keywords</b> tag! Once every search engine read me. Webmasters stuffed me with hundreds of words...' : 'У-у-у... Я призрак тега <b>meta keywords</b>! Когда-то меня читали все поисковики. Вебмастера пихали в меня сотни слов...'},
+    {s:'<meta keywords>', t:EN ? 'And then they stuffed me so much that Google stopped reading me back in <b>2009</b>. Now I just wander here and grumble.' : 'А потом напихали столько, что Google перестал меня читать ещё в <b>2009 году</b>. Теперь я брожу здесь и ворчу.'},
+    {s:'<meta keywords>', t:EN ? 'Learn from my mistake, Keeper: keywords work in the text, headings and title, where people see them. Not in a hidden tag.' : 'Учись на моей ошибке, Хранитель: ключевые слова работают в тексте, заголовках и title, там, где их видят люди. А не в скрытом теге.'}
+  ], () => gotEgg('ghost'));
+}
+// лисичка-краулер
+const fox = new THREE.Group(); scene.add(fox);
+{
+  const o = M(0xff7a2a), w = M(0xfff1e0), d = M(0x2a1a12);
+  const b = mesh(new THREE.BoxGeometry(.5, .45, .95), o, 0, .55, 0, fox);
+  for (const [x, z] of [[-.17, .32], [.17, .32], [-.17, -.32], [.17, -.32]]) mesh(new THREE.BoxGeometry(.12, .35, .12), d, x, .18, z, fox);
+  const hd = new THREE.Group(); hd.position.set(0, .9, .5); fox.add(hd);
+  mesh(new THREE.BoxGeometry(.45, .38, .4), o, 0, 0, 0, hd);
+  const sn = mesh(new THREE.ConeGeometry(.16, .35, 4), w, 0, -.06, .33, hd); sn.rotation.x = Math.PI / 2;
+  mesh(new THREE.SphereGeometry(.05, 6, 5), d, 0, -.04, .5, hd);
+  for (const sd of [-1, 1]) { mesh(new THREE.ConeGeometry(.1, .25, 4), o, sd * .14, .3, 0, hd); mesh(new THREE.SphereGeometry(.045, 6, 5), d, sd * .1, .05, .2, hd); }
+  const tl = new THREE.Group(); tl.position.set(0, .65, -.45); fox.add(tl);
+  const tc = mesh(new THREE.ConeGeometry(.2, .8, 6), o, 0, 0, -.35, tl); tc.rotation.x = -Math.PI / 2 - .5;
+  mesh(new THREE.SphereGeometry(.12, 6, 5), w, 0, -.2, -.7, tl);
+  fox.userData.tail = tl; fox.userData.head = hd; fox.scale.setScalar(.85);
+}
+const FOXHINT = EN ? [
+  'Yip! Found me! Next I\'ll hide where the sails turn and it smells of flour.',
+  'Yip-yip! Now look for me among the crystals, deep in the Keyword Forest.',
+  'You\'re fast! Check the foot of the tallest, fastest tower.',
+  'Last time: I\'ll hide behind the house where knowledge is kept.'
+] : [
+  'Тяф! Нашёл! Дальше я спрячусь там, где крутятся крылья и пахнет мукой.',
+  'Тяф-тяф! Теперь ищи меня среди кристаллов, в самой чаще Леса Ключевых Слов.',
+  'Быстро ты! Загляни к подножию самой высокой и быстрой башни.',
+  'В последний раз: я спрячусь за домом, где хранят знания.'
+];
+const FX = EN ? 'Crawler fox' : 'Лисичка-краулер';
+let foxJump = -1;
+function placeFox() {
+  const n = s.fox | 0; fox.visible = n < 5;
+  if (n < 5) { const [x, z] = FOXS[n]; fox.position.set(x, H(x, z), z); fox.rotation.y = Math.atan2(-x, 8 - z); }
+  foxHat.visible = hasEgg('fox');
+}
+function foxAct() {
+  if (foxJump >= 0) return;
+  const n = s.fox | 0;
+  beep(880, .1, 'square', .04, 1320); setTimeout(() => beep(1320, .12, 'square', .04, 1760), 100);
+  if (n < 4) {
+    talk([{s:FX, t:(n === 0 ? (EN ? 'Yip! I\'m the crawler fox, I sniff out every corner of the kingdom. Find me five times! ' : 'Тяф! Я лисичка-краулер, обнюхиваю все уголки королевства. Найди меня пять раз! ') : '') + FOXHINT[n] + ` <b>(${n + 1}/5)</b>`}], () => { foxJump = clock.elapsedTime; });
+  } else {
+    talk([
+      {s:FX, t:EN ? 'Five out of five! You know every corner of the kingdom, just like a real crawler.' : 'Пять из пяти! Ты знаешь все уголки королевства, как настоящий краулер.'},
+      {s:FX, t:EN ? 'Here\'s my secret: the robot has a <b>crawl budget</b>, a limited time for each site. If it wastes it on junk pages, redirect chains and 404s, it may never reach the important ones.' : 'Вот мой секрет: у робота есть <b>краулинговый бюджет</b>, ограниченное время на каждый сайт. Если он тратит его на мусорные страницы, цепочки редиректов и 404, до важных может не дойти.'},
+      {s:FX, t:EN ? 'And take this as a gift: fox ears! Now you\'re one of us.' : 'А это тебе подарок: лисьи ушки! Теперь ты свой.'}
+    ], () => { foxJump = clock.elapsedTime; gotEgg('fox'); });
+  }
+}
+// код robots
+const linkSprites = ['<a href>', '/bread', '301', 'sitemap.xml', 'rel="canonical"', 'nofollow', '/dostavka', 'https://', '<title>', 'robots.txt', 'schema.org', '#1'].map(w => { const l = label(w, {h:.5, bg:'rgba(46,120,210,.9)'}); l.visible = false; scene.add(l); return l; });
+let danceT = -1, codeBuf = '';
+addEventListener('keydown', e => {
+  const m = {KeyR:'r', KeyO:'o', KeyB:'b', KeyT:'t', KeyS:'s'}[e.code];
+  codeBuf = (codeBuf + (m || '-')).slice(-6);
+  if (codeBuf === 'robots' && playing) {
+    danceT = clock.elapsedTime; codeBuf = '';
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .15, 'square', .04), i * 110));
+    toast(EN ? '🤖 Crawly is dancing! The sky is full of links.' : '🤖 Кроули танцует! Небо полно ссылок.');
+    gotEgg('robots');
+  }
+});
+function eggsUpdate(dt, t, p, zone) {
+  // страница-сирота
+  const st = s.orphan | 0;
+  if (st === 1) {
+    const fx = Math.sin(faceT), fz = Math.cos(faceT), tx = p.x - fx * 1.6 + fz * .9, tz = p.z - fz * 1.6 - fx * .9;
+    if (Math.hypot(orphan.position.x - tx, orphan.position.z - tz) > 25) orphan.position.set(tx, p.y + 1.3, tz);
+    const k = 1 - Math.exp(-4 * dt);
+    orphan.position.x += (tx - orphan.position.x) * k; orphan.position.z += (tz - orphan.position.z) * k;
+    orphan.position.y += (p.y + 1.3 + Math.sin(t * 3) * .12 - orphan.position.y) * k;
+    orphan.rotation.y = lerpA(orphan.rotation.y, Math.atan2(p.x - orphan.position.x, p.z - orphan.position.z), k);
+    if (zone === 0 && Math.hypot(p.x, p.z - 8) < 7 && !dlg) orphanHome();
+  } else {
+    orphan.position.y = ground(orphan.position.x, orphan.position.z) + 1.1 + Math.sin(t * 2) * .1;
+    const want = Math.hypot(p.x - orphan.position.x, p.z - orphan.position.z) < 8 ? Math.atan2(p.x - orphan.position.x, p.z - orphan.position.z) : (st === 2 ? Math.PI : Math.atan2(-orphan.position.x, -orphan.position.z));
+    orphan.rotation.y = lerpA(orphan.rotation.y, want, 1 - Math.exp(-3 * dt));
+    if (st === 2) orphan.position.y += Math.abs(Math.sin(t * 4)) * .15;
+  }
+  orphan.userData.tears.forEach((m, i) => { m.visible = st !== 2; m.position.y = .2 - ((t * .8 + i * .5) % 1) * .6; });
+  // призрак
+  ghost.position.set(20 + Math.sin(t * .3) * 2.5, H(20, 58) + .4 + Math.sin(t * 1.3) * .25, 58 + Math.cos(t * .3) * 1.5);
+  ghost.rotation.y = Math.hypot(p.x - ghost.position.x, p.z - ghost.position.z) < 9 ? Math.atan2(p.x - ghost.position.x, p.z - ghost.position.z) : t * .3;
+  ghostMat.opacity = (s.step >= 24 ? .62 : .42) + Math.sin(t * 2) * .08;
+  // лиса
+  if (fox.visible) {
+    fox.userData.tail.rotation.y = Math.sin(t * 6) * .5;
+    fox.userData.head.rotation.z = Math.sin(t * 1.7) * .15;
+    if (foxJump >= 0) {
+      const k = (t - foxJump) / .8;
+      if (k >= 1) { foxJump = -1; s.fox = (s.fox | 0) + 1; save(); placeFox(); fox.scale.setScalar(.85); }
+      else { fox.position.y = H(fox.position.x, fox.position.z) + Math.sin(k * Math.PI) * 2.2; fox.rotation.y += dt * 12; fox.scale.setScalar(.85 * (1 - k * .8)); }
+    }
+  }
+  // танец Кроули
+  const cr = npcs.crawler.g;
+  if (danceT >= 0) {
+    const k = t - danceT;
+    if (k > 9) { danceT = -1; cr.position.y = H(cr.position.x, cr.position.z); linkSprites.forEach(l => l.visible = false); }
+    else {
+      cr.rotation.y += dt * 7; cr.position.y = H(cr.position.x, cr.position.z) + Math.abs(Math.sin(t * 8)) * .9;
+      linkSprites.forEach((l, i) => {
+        const a = t * (.6 + (i % 3) * .15) + i / linkSprites.length * Math.PI * 2, r = 7 + (i % 4) * 2.2;
+        l.visible = true;
+        l.position.set(p.x + Math.cos(a) * r, p.y + 4 + (i % 5) * 1.6 + Math.sin(t * 2 + i) * .6, p.z + Math.sin(a) * r);
+      });
+    }
+  }
+}
+
 /* ---------- HUD ---------- */
 $('pips').innerHTML = Array.from({length:10}, () => '<i></i>').join('');
 function pageNow() {
@@ -1967,6 +2162,10 @@ function raceWin(tt) {
 }
 
 const inter = [
+  {o:orphan, r:2.8, name:ORPH, verb:() => EN ? 'Talk' : 'Поговорить', act:orphanAct, off:() => (s.orphan | 0) === 1},
+  {o:ghost, r:3.2, name:'<meta keywords>', verb:() => EN ? 'Talk' : 'Поговорить', act:ghostAct},
+  ...graves.map(g => ({o:g.g, r:2.4, name:'R.I.P. ' + g.w, verb:() => EN ? 'Read' : 'Прочитать', act:() => talk([{s:'R.I.P. ' + g.w, t:g.n}])})),
+  {o:fox, r:2.6, name:FX, verb:() => EN ? 'Pet' : 'Погладить', act:foxAct, off:() => !fox.visible || foxJump >= 0},
   {o:npcs.geo.g, r:3.4, name:(EN ? "Geo the Cartographer" : 'Картограф Гео'), verb:(EN ? "Talk" : 'Поговорить'), act:talkGeo},
   {o:obsDoor, r:4, name:(EN ? "Observatory" : 'Обсерватория'), verb:() => s.step >= 21 ? (EN ? "Enter" : 'Войти') : (EN ? "Inspect" : 'Осмотреть'), act:obsDoorAct},
   {o:exitO, r:3.8, name:(EN ? "outside" : 'наружу'), verb:(EN ? "Exit" : 'Выйти'), act:exitObs},
@@ -2020,10 +2219,10 @@ function showEnd(ch) {
   if (ch === 5) {
     $('endKick').textContent = (EN ? "Chapter 5 complete · Finale" : 'Глава 5 пройдена · Финал'); $('endH').textContent = (EN ? "Keeper of the SERP" : 'Хранитель Выдачи');
     $('endBody').innerHTML = (EN ? `<p>The Mill Bakery is number one both in the results and on the map. The address and phone match everywhere, customers got replies, and the Webmaster panel charts are climbing. Fireworks thunder over the village!</p>
-  <div class="stats"><div><b>5</b><span>chapters complete</span></div><div><b>${LESSONS.length}</b><span>SEO lessons in the journal</span></div><div><b>${s.trust}</b><span>search engine trust</span></div></div>
+  <div class="stats"><div><b>5</b><span>chapters complete</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>SEO lessons in the journal</span></div><div><b>${s.trust}</b><span>search engine trust</span></div></div>
   ${snippet()}
   <p style="margin-top:12px">In the finale you mastered <b>local SEO</b>: matching name, address and phone (NAP), <b>replying to reviews</b> and the <b>Webmaster panel</b> with impressions, clicks and CTR. Thanks for playing! You can keep strolling and watching the fireworks, and all the lessons are in the journal (J key).</p>` : `<p>Пекарня у Мельницы на первом месте и в выдаче, и на карте. Адрес и телефон совпадают везде, покупатели получили ответы, а графики в Панели вебмастера растут. Над деревней гремит салют!</p>
-  <div class="stats"><div><b>5</b><span>глав пройдено</span></div><div><b>${LESSONS.length}</b><span>уроков SEO в журнале</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
+  <div class="stats"><div><b>5</b><span>глав пройдено</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>уроков SEO в журнале</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
   ${snippet()}
   <p style="margin-top:12px">В финале вы освоили <b>локальное SEO</b>: одинаковые название, адрес и телефон (NAP), <b>ответы на отзывы</b> и <b>Панель вебмастера</b> с показами, кликами и CTR. Спасибо за игру! Можно гулять дальше и смотреть салют, а все уроки ждут в журнале (клавиша J).</p>`);
     $('end').hidden = false; playing = false;
@@ -2369,6 +2568,7 @@ function update(dt, t) {
       }
     }
   }
+  eggsUpdate(dt, t, p, zone);
   // Глава 5
   fwUpdate(dt, zone, p);
   scopeTube.rotation.y = Math.sin(t * .2) * .8;
@@ -2415,6 +2615,7 @@ function apply(keepPos) {
   placePing();
   placeSchema();
   placeGeo();
+  placeOrphan(); placeFox(); foxJump = -1;
   boards.forEach(b => setBoard5(b, s.nap.includes(b.id)));
   custs.forEach(c => setCust(c, s.rev.includes(c.id)));
   screens.forEach(sc => setScreen(sc, s.gsc.includes(sc.id)));
@@ -2444,6 +2645,8 @@ function restore(d) {
   const ids = (a, arr, good) => Array.isArray(a) ? a.filter(n => arr[n] && (good === undefined || !!arr[n].good === good)) : [];
   s.mir = ids(s.mir, mirrors); s.stamps = ids(s.stamps, stamps, true); s.stampsBad = ids(s.stampsBad, stamps, false); s.eeat = ids(s.eeat, eeat);
   s.ore = ids(s.ore, ores, true); s.oreBad = ids(s.oreBad, ores, false); s.levers = ids(s.levers, levers); s.towers = ids(s.towers, towers);
+  s.eggs = Array.isArray(s.eggs) ? s.eggs.filter((k, i, a) => ['orphan', 'ghost', 'fox', 'robots'].includes(k) && a.indexOf(k) === i) : [];
+  s.fox = Math.max(0, Math.min(5, s.fox | 0)); s.orphan = Math.max(0, Math.min(2, s.orphan | 0));
   s.nap = ids(s.nap, boards); s.rev = ids(s.rev, custs); s.gsc = ids(s.gsc, screens);
   if (typeof s.px !== 'number' || typeof s.pz !== 'number') { s.px = 0; s.pz = 16; }
   apply();
@@ -2454,6 +2657,10 @@ function begin() {
   if (s.step === 0) toast((EN ? "Talk to Elder Index: he's in the square, with a \"!\" above him" : 'Поговорите со Старейшиной Индексом: он стоит на площади, над ним «!»'));
 }
 const LESSONS = [
+  ['orphan', EN ? '🥚 Orphan pages' : '🥚 Страницы-сироты', EN ? 'A page with no internal links pointing to it is almost invisible to robots and people. Link to it from important pages and add it to sitemap.xml.' : 'Страница, на которую не ведёт ни одна внутренняя ссылка, почти не видна роботу и людям. Ставь на неё ссылки с важных страниц и добавляй в sitemap.xml.'],
+  ['ghost', EN ? '🥚 Meta keywords' : '🥚 Meta keywords', EN ? 'Google has ignored the meta keywords tag since 2009. Keywords work in the text, headings and title, not in a hidden tag.' : 'Google не учитывает тег meta keywords с 2009 года. Ключевые слова работают в тексте, заголовках и title, а не в скрытом теге.'],
+  ['fox', EN ? '🥚 Crawl budget' : '🥚 Краулинговый бюджет', EN ? 'The robot spends limited time on each site. Remove junk and duplicate pages, fix redirect chains and 404s, and it will reach the important pages more often.' : 'Робот тратит на сайт ограниченное время. Убирай мусорные и дублирующиеся страницы, чини цепочки редиректов и 404, и он чаще будет находить главное.'],
+  ['robots', EN ? '🥚 Crawly\'s secret' : '🥚 Секрет Кроули', EN ? 'robots.txt is a request, not a lock: polite robots obey it, but private data must be protected with a password.' : 'robots.txt — это просьба, а не замок: вежливые роботы её соблюдают, но приватные данные закрывают только паролем.'],
   [2, (EN ? "301 redirect" : '301-редирект'), (EN ? "A page moved for good — put a 301 to the new address. 302 is for a temporary move. A 404 error cuts the way for both robots and people." : 'Страница переехала навсегда — ставь 301 на новый адрес. 302 — для временного переезда. Ошибка 404 обрывает путь и роботу, и людям.')],
   [2, (EN ? "Crawler and index" : 'Краулер и индекс'), (EN ? "The robot follows links and records pages in the index. Not in the index means not in search. sitemap.xml helps find pages, robots.txt says where not to go." : 'Робот ходит по ссылкам и записывает страницы в индекс. Нет в индексе — нет в поиске. sitemap.xml помогает найти страницы, robots.txt говорит, куда заходить нельзя.')],
   [4, (EN ? "Keywords" : 'Ключевые слова'), (EN ? "Use words people actually type, and answer their intent: buy, learn, find nearby. Stuffing and unrelated topics hurt." : 'Бери слова, которые люди реально вводят, и отвечай на их намерение: купить, узнать, найти рядом. Переспам и чужие темы вредят.')],
@@ -2475,9 +2682,10 @@ const LESSONS = [
 let jWas = false;
 function openJournal() {
   if (dlg || !$('journal').hidden || !$('start').hidden || !$('end').hidden) return;
-  const got = LESSONS.filter(l => s.step >= l[0]);
+  const okL = l => typeof l[0] === 'string' ? hasEgg(l[0]) : s.step >= l[0], main = LESSONS.filter(l => typeof l[0] !== 'string');
+  const got = main.filter(okL).concat(LESSONS.filter(l => typeof l[0] === 'string' && okL(l))), gotMain = main.filter(okL).length, secr = got.length - gotMain;
   $('jList').innerHTML = got.map(l => `<div><b>${esc(l[1])}</b>${esc(l[2])}</div>`).join('') +
-    (got.length < LESSONS.length ? (EN ? `<div class="lock">${LESSONS.length - got.length} more lessons will unlock as you play.</div>` : `<div class="lock">Ещё ${LESSONS.length - got.length} уроков откроются по ходу игры.</div>`) : '');
+    (gotMain < main.length ? (EN ? `<div class="lock">${main.length - gotMain} more lessons will unlock as you play.</div>` : `<div class="lock">Ещё ${main.length - gotMain} уроков откроются по ходу игры.</div>`) : '') + (secr < 4 ? (EN ? `<div class="lock">Secret lessons found: ${secr} of 4. The kingdom hides more than it seems…</div>` : `<div class="lock">Секретных уроков найдено: ${secr} из 4. Королевство прячет больше, чем кажется…</div>`) : '');
   jWas = playing; playing = false; $('journal').hidden = false;
 }
 function closeJournal() { if ($('journal').hidden) return; $('journal').hidden = true; playing = jWas; }
