@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Хранитель Выдачи</title>
-<meta name="claude:search" content="Браузерная 3D-игра с видом от третьего лица в сказочном low-poly мире, где сайты — это деревни, а поисковая выдача — королевство. Игрок чинит мост 301-редиректом, собирает кристаллы ключевых слов в лесу и составляет title и description, чтобы вернуть пекарню на первую страницу. Во второй главе игрок добывает качественные ссылки в шахтах, учится анкорам и перелинковке и побеждает Спам-Дракона, отклоняя башни фермы ссылок. В третьей главе игрок ускоряет сайт в Башне Скорости: сжимает картинки, откладывает скрипты, включает кэш и проходит забег загрузки на время. В четвёртой главе игрок убирает дубли страниц в Зале Зеркал, ставит честную разметку schema.org и побеждает Копипаст-Двойника силой E-E-A-T. Есть журнал знаний и фоновая музыка. Обучающая RPG про SEO-оптимизацию с диалогами и квестами.">
+<meta name="claude:search" content="Браузерная 3D-игра с видом от третьего лица в сказочном low-poly мире, где сайты — это деревни, а поисковая выдача — королевство. Игрок чинит мост 301-редиректом, собирает кристаллы ключевых слов в лесу и составляет title и description, чтобы вернуть пекарню на первую страницу. Во второй главе игрок добывает качественные ссылки в шахтах, учится анкорам и перелинковке и побеждает Спам-Дракона, отклоняя башни фермы ссылок. В третьей главе игрок ускоряет сайт в Башне Скорости: сжимает картинки, откладывает скрипты, включает кэш и проходит забег загрузки на время. В четвёртой главе игрок убирает дубли страниц в Зале Зеркал, ставит честную разметку schema.org и побеждает Копипаст-Двойника силой E-E-A-T. В финальной пятой главе игрок в Обсерватории выравнивает адрес и телефон в справочниках (локальное SEO), отвечает на отзывы покупателей, читает графики Панели вебмастера и встречает салют над деревней. Есть журнал знаний и фоновая музыка. Обучающая RPG про SEO-оптимизацию с диалогами и квестами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -129,9 +129,9 @@ kbd{font:600 13px Rubik,sans-serif;background:rgba(255,255,255,.14);border-radiu
 
 <div id="start" class="ov">
  <div class="card panel">
-  <div class="kick">Четыре главы · Лес, Шахты, Башня Скорости и Библиотека</div>
+  <div class="kick">Пять глав · Лес, Шахты, Башня Скорости, Библиотека и Обсерватория</div>
   <h1>Хранитель Выдачи</h1>
-  <p>В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок разгоните сайт в Башне Скорости и прогоните двойников из Библиотеки.</p>
+  <p>В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки и выведите пекарню на карту в Обсерватории.</p>
   <ul class="keys">
    <li class="mouse-only"><kbd>WASD</kbd> или стрелки — идти</li>
    <li class="mouse-only"><kbd>Shift</kbd> — бежать</li>
@@ -181,7 +181,7 @@ if (!window.THREE) {
 } else {
 
 /* ---------- состояние ---------- */
-const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[]};
+const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[], nap:[], rev:[], gsc:[]};
 let s = JSON.parse(JSON.stringify(DEF));
 let playing = false, dlg = null, near = null, yaw = 0, pitch = 0.42, dist = 8, faceT = Math.PI, walkT = 0, lastPage = 1097;
 const K = {}, joy = {x:0, y:0};
@@ -227,7 +227,7 @@ scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 70, 230);
 const camera = new THREE.PerspectiveCamera(60, 1, .1, 600);
 const hemi = new THREE.HemisphereLight(0xe8f6ff, 0x4a6a2a, .62); scene.add(hemi);
-const zoneLights = [[], [], [], []];
+const zoneLights = [[], [], [], [], []];
 const PLs = Array.from({length:5}, () => { const l = new THREE.PointLight(0xffffff, 0, 30, 1.5); scene.add(l); return l; });
 const sun = new THREE.DirectionalLight(0xfff0d0, .85);
 sun.castShadow = true;
@@ -286,7 +286,7 @@ const RZ = -18;
 function segD(x, z, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * k, z - az - dz * k); }
 function isPath(x, z) {
   const dr = Math.abs(z - RZ);
-  return (Math.abs(x) < 1.7 && z > -62 && z < 12 && dr > 6) || (Math.abs(z - 5) < 1.5 && x > 0 && x < 44) || Math.hypot(x, z - 8) < 6 || segD(x, z, -6, 6, -68, -25) < 1.5 || segD(x, z, 8, 12, 30, 37) < 1.5;
+  return (Math.abs(x) < 1.7 && z > -62 && z < 12 && dr > 6) || (Math.abs(z - 5) < 1.5 && x > 0 && x < 44) || Math.hypot(x, z - 8) < 6 || segD(x, z, -6, 6, -68, -25) < 1.5 || segD(x, z, 8, 12, 30, 37) < 1.5 || segD(x, z, -4, 16, -35, 34) < 1.5;
 }
 function H(x, z) {
   let y = Math.sin(x * .05) * 1.2 + Math.cos(z * .07) + Math.sin((x + z) * .11) * .5;
@@ -298,9 +298,9 @@ function H(x, z) {
   y = -2.2 + (y + 2.2) * smooth(3, 7, dr);
   return y;
 }
-const AZ = 494, TZ = -400, LX = 400;
+const AZ = 494, TZ = -400, LX = 400, OX = -400;
 function ground(x, z) {
-  if (z > 300 || z < -300 || x > 300) return 0;
+  if (z > 300 || z < -300 || x > 300 || x < -300) return 0;
   let y = H(x, z);
   if (s.step >= 2 && Math.abs(x) < 2.4 && z > -26 && z < -10) y = Math.max(y, .5);
   return y;
@@ -340,6 +340,8 @@ const cols = [];
 function blocked(x, z) {
   if (x > 300) {
     if (Math.abs(x - LX) > 17.3 || Math.abs(z) > 23.3) return true;
+  } else if (x < -300) {
+    if (Math.hypot(x - OX, z) > 19.3) return true;
   } else if (z < -300) {
     if (Math.hypot(x, z - TZ) > 17.3) return true;
   } else if (z > 300) {
@@ -402,6 +404,7 @@ const crystalsData = [
     if (segD(x, z, -6, 6, -68, -25) < 3.5 || Math.hypot(x + 74, z + 26) < 9) return false;
     if (segD(x, z, 8, 12, 30, 37) < 3.5 || Math.hypot(x - 37, z - 38) < 10) return false;
     if (Math.hypot(x - 44, z - 4) < 9) return false;
+    if (segD(x, z, -4, 16, -35, 34) < 3.5 || Math.hypot(x + 42, z - 34) < 10) return false;
     for (const c of crystalsData) if (Math.hypot(x - c.x, z - c.z) < 3.4) return false;
     for (const q of pts) if (Math.hypot(q.x - x, q.z - z) < 2.6) return false;
     return Math.hypot(x, z) < 104;
@@ -1084,6 +1087,263 @@ const clone = CL.g; clone.visible = false; scene.add(clone);
 { const l = label('Копипаст-Двойник', {h:.45, bg:'rgba(124,26,122,.92)'}); l.position.y = 3.4; clone.add(l); }
 let cloneWait = 0, hitCD = 0, cloneGone = -1;
 
+/* ---------- Глава 5: Обсерватория ---------- */
+npc('geo', 'Картограф Гео', {body:0x2a7ab0, hat:'helmet', hatC:0x2ea078, legs:0x22344a}, -31, 29.5, Math.PI / 2);
+{
+  const x = -42, z = 34, g = new THREE.Group(); g.position.set(x, H(x, z) - .8, z); scene.add(g);
+  mesh(new THREE.CylinderGeometry(6, 6.4, 6.4, 20), M(0xeee6d6), 0, 3.2, 0, g);
+  mesh(new THREE.CylinderGeometry(6.6, 6.6, .6, 20), M(0xc9bfa8), 0, 6.5, 0, g);
+  mesh(new THREE.SphereGeometry(5.9, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x4d5f9a, {metalness:.4, roughness:.45}), 0, 6.7, 0, g);
+  mesh(new THREE.TorusGeometry(6.65, .14, 6, 40), M(0xffd27a, {emissive:0xffb040, emissiveIntensity:2.6}), 0, 6.85, 0, g).rotation.x = Math.PI / 2;
+  const tube = mesh(new THREE.CylinderGeometry(.55, .75, 6, 12), M(0xb08a3e, {metalness:.6, roughness:.35}), 0, 11, -2.6, g); tube.rotation.x = -.75;
+  mesh(new THREE.CylinderGeometry(.6, .6, .2, 12), M(0x9fd8ff, {emissive:0x5aa8e0, emissiveIntensity:2.4}), 0, 13.2, -4.6, g).rotation.x = -.75;
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .5; const w = mesh(new THREE.BoxGeometry(.9, 1.3, .12), M(0xbfe0ff, {emissive:0x6a90d0, emissiveIntensity:1.2}), Math.sin(a) * 6.15, 4.3, Math.cos(a) * 6.15, g); w.rotation.y = a; }
+  const l = label('Обсерватория', {h:1, bg:'rgba(42,58,106,.95)', w:700}); l.position.y = 15.5; g.add(l);
+  cols.push({x, z, r:6.7});
+}
+const obsDoor = new THREE.Group(); obsDoor.position.set(-35.6, H(-35.6, 34), 34); obsDoor.rotation.y = Math.PI / 2; scene.add(obsDoor);
+mesh(new THREE.BoxGeometry(3, 4.2, .5), M(0x2a3a6a), 0, 2.1, 0, obsDoor);
+mesh(new THREE.BoxGeometry(2.2, 3.4, .2), M(0x9fb8ff, {emissive:0x5a78d0, emissiveIntensity:.9}), 0, 1.8, .2, obsDoor);
+{ const l = label('Вход в Обсерваторию', {h:.5}); l.position.y = 5; obsDoor.add(l); }
+const obsIn = new THREE.Group(); scene.add(obsIn);
+const obsStars = new THREE.Group(); obsStars.visible = false; scene.add(obsStars);
+function mapTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
+  x.fillStyle = '#a8996f'; x.fillRect(0, 0, 1024, 1024);
+  x.fillStyle = '#6f9a58';
+  for (const [a, b, r] of [[230, 300, 90], [760, 720, 110], [640, 230, 70], [300, 800, 80]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+  x.strokeStyle = '#3f7fb8'; x.lineWidth = 46; x.beginPath(); x.moveTo(0, 590); x.bezierCurveTo(300, 520, 600, 700, 1024, 600); x.stroke();
+  x.strokeStyle = '#d8cdb0'; x.lineWidth = 16;
+  for (let i = 1; i < 8; i++) { x.beginPath(); x.moveTo(i * 128 + Math.sin(i) * 20, 0); x.lineTo(i * 128 - Math.sin(i) * 20, 1024); x.stroke(); x.beginPath(); x.moveTo(0, i * 128); x.lineTo(1024, i * 128 + Math.cos(i) * 25); x.stroke(); }
+  x.strokeStyle = '#d99a3a'; x.lineWidth = 26; x.beginPath(); x.moveTo(0, 0); x.lineTo(1024, 1024); x.stroke();
+  x.fillStyle = 'rgba(90,70,50,.35)';
+  for (let i = 0; i < 90; i++) { const a = (i * 97) % 8, b = (i * 53) % 8; x.fillRect(a * 128 + 22, b * 128 + 22, 84, 84); }
+  x.strokeStyle = 'rgba(80,60,40,.5)'; x.lineWidth = 6; x.beginPath(); x.arc(512, 512, 500, 0, 7); x.stroke();
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
+}
+{
+  const fl = mesh(new THREE.CircleGeometry(20, 64), new THREE.MeshStandardMaterial({map:mapTex(), roughness:.85}), OX, 0, 0, obsIn); fl.rotation.x = -Math.PI / 2; fl.castShadow = false;
+  const wl = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 9, 64, 1, true), new THREE.MeshStandardMaterial({color:0x2a3566, side:THREE.BackSide, roughness:.8}));
+  wl.position.set(OX, 4.5, 0); wl.receiveShadow = true; obsIn.add(wl);
+  const dm = new THREE.Mesh(new THREE.SphereGeometry(20, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({color:0x0c1230, side:THREE.BackSide}));
+  dm.position.set(OX, 9, 0); obsIn.add(dm);
+  mesh(new THREE.TorusGeometry(19.9, .16, 6, 80), M(0xffd27a, {emissive:0xffb040, emissiveIntensity:2.4}), OX, 9, 0, obsIn).rotation.x = Math.PI / 2;
+  const sp = [], sc = [];
+  for (let i = 0; i < 520; i++) {
+    const a = Math.random() * Math.PI * 2, e = Math.acos(1 - Math.random() * .92), r = 19.4;
+    sp.push(OX + Math.sin(e) * Math.cos(a) * r, 9 + Math.cos(e) * r, Math.sin(e) * Math.sin(a) * r);
+    const b = 1.2 + Math.random() * 1.6; sc.push(b, b, b * (1.05 + Math.random() * .2));
+  }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+  obsStars.add(new THREE.Points(sg, new THREE.PointsMaterial({size:.45, map:dotTex, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, fog:false})));
+  zoneLights[4].push([0xaecbff, 1.1, 45, OX, 11, 0], [0xffc070, 1, 22, OX - 12, 4, 0], [0x6ae0ff, 1, 24, OX, 4, -9], [0xffb080, .9, 22, OX, 4, 11]);
+}
+const scope = new THREE.Group(); scope.position.set(OX, 0, 0); scene.add(scope);
+mesh(new THREE.CylinderGeometry(1.2, 1.6, 1.2, 16), M(0x3a2f4a), 0, .6, 0, scope);
+mesh(new THREE.CylinderGeometry(.25, .3, 2.6, 10), M(0xb08a3e, {metalness:.6, roughness:.35}), 0, 2.4, 0, scope);
+const scopeTube = new THREE.Group(); scopeTube.position.y = 3.7; scope.add(scopeTube);
+{
+  const tb = mesh(new THREE.CylinderGeometry(.45, .6, 4, 14), M(0xb08a3e, {metalness:.6, roughness:.35}), 0, 0, 0, scopeTube); tb.rotation.x = Math.PI / 2 - .7;
+  const lens = mesh(new THREE.CylinderGeometry(.52, .52, .15, 14), M(0x9fd8ff, {emissive:0x5aa8e0, emissiveIntensity:2.6}), 0, Math.cos(.7) * 2, -Math.sin(.7) * 2, scopeTube); lens.rotation.x = Math.PI / 2 - .7;
+  const l = label('Телескоп · Панель вебмастера', {h:.45, bg:'rgba(42,58,106,.95)'}); l.position.y = 7.2; scope.add(l);
+}
+cols.push({x:OX, z:0, r:1.7});
+const exitO = new THREE.Group(); exitO.position.set(OX + 19, 0, 0); exitO.rotation.y = -Math.PI / 2; scene.add(exitO);
+mesh(new THREE.BoxGeometry(4, 5, .4), M(0x2a3a6a), 0, 2.5, 0, exitO);
+mesh(new THREE.BoxGeometry(3.2, 4.2, .1), M(0xffd9a0, {emissive:0xe0a050, emissiveIntensity:1.6}), 0, 2.1, .25, exitO);
+{ const l = label('Выход наружу', {h:.5}); l.position.y = 5.7; exitO.add(l); }
+const bigPin = new THREE.Group(); bigPin.position.set(OX - 6, 0, 5); scene.add(bigPin);
+{
+  const pm = M(0xff8c42, {emissive:0xc04a10, emissiveIntensity:.8});
+  mesh(new THREE.SphereGeometry(.9, 16, 12), pm, 0, 3.2, 0, bigPin);
+  const c = mesh(new THREE.ConeGeometry(.75, 2.2, 16), pm, 0, 1.6, 0, bigPin); c.rotation.x = Math.PI;
+  mesh(new THREE.SphereGeometry(.4, 12, 8), M(0xffffff, {emissive:0xffffff, emissiveIntensity:.6}), 0, 3.3, .55, bigPin);
+  const l = label('Пекарня у Мельницы', {h:.5, bg:'rgba(255,140,66,.95)', fg:'#1d1a2b', w:700}); l.position.y = 5; bigPin.add(l);
+  const r = label('★ 4,9 · 1-е место на карте', {h:.42, bg:'rgba(46,160,120,.95)'}); r.position.y = 5.7; bigPin.add(r); bigPin.userData.rate = r;
+}
+cols.push({x:OX - 6, z:5, r:.8});
+const NAP = 'Пекарня у Мельницы · ул. Мельничная, 1 · +7 900 123-45-67';
+function boardTex(src, line, ok) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = ok ? '#e6f6ee' : '#fbf3e4'; x.fillRect(0, 0, 512, 256);
+  x.fillStyle = ok ? '#2ea078' : '#c0464b'; x.fillRect(0, 0, 512, 56);
+  x.fillStyle = '#fff'; x.font = '700 32px Rubik, sans-serif'; x.textBaseline = 'middle'; x.fillText((ok ? '✔ ' : '✘ ') + src, 20, 30);
+  x.fillStyle = '#1d1a2b'; x.font = '500 30px Rubik, sans-serif';
+  line.split(' · ').forEach((v, i) => x.fillText(v, 20, 92 + i * 52));
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
+}
+const napData = [
+  {w:'Справочник города', bad:'Пекарня у Мельницы · ул. Мельничная, 3 · +7 900 123-45-67', z:-7,
+    t:'В городском справочнике у пекарни <b>старый адрес</b>: ул. Мельничная, 3. А пекарня переехала год назад.', o:[
+    {t:'Удалить пекарню из справочника', r:'Справочники помогают людям и поисковику найти вас. Лучше исправить данные, чем исчезнуть.'},
+    {t:'Исправить на: ' + NAP, ok:1, r:'Верно! Название, адрес и телефон (по-английски NAP: Name, Address, Phone) должны совпадать везде: на сайте, на картах и в справочниках. Тогда поисковик уверен, что это одна и та же пекарня.'},
+    {t:'Оставить: два адреса — два шанса найтись', r:'Два адреса путают и людей, и поисковик. Кто-то придёт на старое место и уйдёт ни с чем.'}]},
+  {w:'Карты', bad:'ООО «Мельница-Хлеб» · ул. Мельничная, 1 · телефон не указан', z:0,
+    t:'На картах пекарня записана как <b>ООО «Мельница-Хлеб»</b>, и телефона нет. Люди не узнают её и не могут позвонить.', o:[
+    {t:'Оставить юридическое название, так официальнее', r:'Люди ищут «Пекарня у Мельницы», а не ООО. На картах пишут то название, что на вывеске.'},
+    {t:'Назвать «Пекарня у Мельницы лучший хлеб дёшево торты»', r:'Это спам в названии. Карты за такое могут заблокировать карточку компании.'},
+    {t:'Исправить на: ' + NAP, ok:1, r:'Да! И заполнить карточку целиком: часы работы, фото, категорию «Пекарня». Владельцу стоит подтвердить карточку, чтобы управлять ею.'}]},
+  {w:'Соцсеть', bad:'Пекарня у Мельницы · ул. Мельничная, 1 · +7 900 765-43-21', z:7,
+    t:'В соцсети указан <b>старый телефон</b>, по которому давно никто не отвечает.', o:[
+    {t:'Исправить на: ' + NAP, ok:1, r:'Отлично! Теперь все источники совпадают с сайтом, и поисковик больше не сомневается.'},
+    {t:'Ничего: в соцсетях всё равно никто не звонит', r:'Звонят! Люди берут номер там, где его нашли. Ошибка в одном месте — потерянный покупатель.'},
+    {t:'Написать в профиле «номер ищите сами»', r:'Так покупатель просто уйдёт к соседям. Номер должен быть верным везде.'}]}
+];
+const boards = napData.map((d, i) => {
+  const g = new THREE.Group(); g.position.set(OX - 17.2, 0, d.z); g.rotation.y = Math.PI / 2; scene.add(g);
+  for (const k of [-1.7, 1.7]) mesh(new THREE.CylinderGeometry(.12, .12, 3.4, 8), M(0x5a3b22), k, 1.7, 0, g);
+  mesh(new THREE.BoxGeometry(3.8, 2.1, .16), M(0x5a3b22), 0, 2.6, 0, g);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshBasicMaterial({map:boardTex(d.w, d.bad, false)}));
+  face.position.set(0, 2.6, .09); g.add(face);
+  cols.push({x:OX - 17.2, z:d.z, r:1.6});
+  return Object.assign({}, d, {id:i, g, face});
+});
+function setBoard5(b, on) { b.face.material.map.dispose(); b.face.material.map = boardTex(b.w, on ? NAP : b.bad, on); b.face.material.needsUpdate = true; }
+const revData = [
+  {name:'Покупательница Ольга', look:{body:0xd46a8a, hat:'hair', hatC:0x6a3a1a, legs:0x3a3050}, x:OX - 7, z:13, st:1,
+    t:'Заказала торт на день рождения, а его привезли на два часа позже! Праздник чуть не сорвался.', o:[
+    {t:'Не отвечать: один плохой отзыв ничего не значит', r:'Люди читают и отзывы, и ответы. Молчание в ответ на жалобу выглядит так, будто пекарне всё равно.'},
+    {t:'Извиниться, объяснить и предложить решение: бесплатную доставку следующего торта', ok:1, r:'Да! Вежливый ответ с решением часто ценнее самого отзыва: все видят, что пекарня заботится о людях.'},
+    {t:'Пожаловаться и потребовать удалить отзыв', r:'Честные отзывы не удаляют. Удалить можно только спам или оскорбления.'}]},
+  {name:'Покупатель Пётр', look:{body:0x4a8a3a, hat:'hair', hatC:0x2a2018, legs:0x2a3a55}, x:OX, z:15, st:5,
+    t:'Лучшие круассаны в городе! Хожу сюда каждое утро.', o:[
+    {t:'Поблагодарить и пригласить попробовать новый хлеб на закваске', ok:1, r:'Верно! На хорошие отзывы тоже отвечают. Видно, что пекарня живая, и другим хочется написать о ней.'},
+    {t:'Пообещать скидку за десять таких же отзывов от друзей', r:'Покупать или выпрашивать отзывы за награду нельзя: это нарушает правила карт, и такие отзывы удаляют.'},
+    {t:'Ничего не писать: он и так доволен', r:'Можно и так, но ответ стоит пары минут, а люди видят, что их ценят.'}]},
+  {name:'Бабушка Нина', look:{body:0x8a6ab0, hat:'hair', hatC:0xd8d8e0, legs:0x3a3050}, x:OX + 7, z:13, st:2,
+    t:'Звонила спросить про ржаной хлеб, а телефон не отвечает. Пришлось идти пешком.', o:[
+    {t:'Ответить: «Сами виноваты, номер на сайте есть»', r:'Грубый ответ отпугнёт всех, кто его прочитает.'},
+    {t:'Написать от имени пекарни три пятизвёздочных отзыва, чтобы перекрыть этот', r:'Фальшивые отзывы — прямое нарушение правил. За них карточку понижают или блокируют.'},
+    {t:'Извиниться, дать верный номер и проверить, что он везде одинаковый', ok:1, r:'Да! Отзывы подсказывают, что сломано. Номер мы уже исправили на вывесках, теперь он совпадает везде.'}]}
+];
+const custs = revData.map((d, i) => {
+  const n = npc('cust' + i, d.name, d.look, d.x, d.z, Math.PI);
+  const b = label('★★★★★'.slice(0, d.st) + '☆☆☆☆☆'.slice(0, 5 - d.st), {h:.5, bg:'rgba(255,255,255,.92)', fg:'#e7a100', w:700}); b.position.y = 4.3; n.g.add(b);
+  const ok = label('ответ получен ✔', {h:.42, bg:'rgba(46,160,120,.95)'}); ok.position.y = 4.3; ok.visible = false; n.g.add(ok);
+  return Object.assign({}, d, {id:i, n, b, ok});
+});
+function setCust(c, on) { c.b.visible = !on; c.ok.visible = on; }
+function chartSVG(k, fix) {
+  const bg = '<rect width="300" height="130" rx="10" fill="#141c3c"/>', tx = (x, y, s, c = '#cfd8ff', a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="12" font-family="Rubik,sans-serif" text-anchor="${a}">${s}</text>`;
+  let b = '';
+  if (k === 0) {
+    const cl = fix ? 30 : 4;
+    b = `<rect x="50" y="22" width="70" height="86" rx="4" fill="#5aa8ff"/><rect x="180" y="${108 - cl}" width="70" height="${cl}" rx="4" fill="${fix ? '#3fd08a' : '#ff8c42'}"/>` +
+      tx(85, 122, 'Показы 5 000') + tx(215, 122, fix ? 'Клики 300' : 'Клики 50') + tx(215, fix ? 70 : 96, fix ? 'CTR 6%' : 'CTR 1%', fix ? '#3fd08a' : '#ff8c42');
+  } else if (k === 1) {
+    const v = fix ? [70, 72, 68, 75, 73, 0, 45, 76] : [70, 72, 68, 75, 73, 0, 0, 0];
+    const pts = v.map((y, i) => `${20 + i * 37},${108 - y}`).join(' ');
+    b = `<line x1="205" y1="14" x2="205" y2="110" stroke="#ffffff33" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="${fix ? '#3fd08a' : '#ff5a6a'}" stroke-width="4" stroke-linejoin="round"/>` +
+      tx(205, 124, 'новая версия сайта') + tx(70, 22, '/dostavka: показы', '#cfd8ff');
+  } else {
+    const v = [30, 28, 32, 30, 40, 96, 88], d = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    b = v.map((y, i) => `<rect x="${22 + i * 38}" y="${104 - y}" width="26" height="${y}" rx="3" fill="${i >= 5 ? (fix ? '#3fd08a' : '#ff8c42') : '#5aa8ff'}"/>` + tx(35 + i * 38, 120, d[i])).join('') +
+      tx(150, 16, fix ? 'В выходные открыто с 8:00 ✔' : 'В выходные открыто с 11:00', fix ? '#3fd08a' : '#ff8c42');
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130" width="300" height="130">${bg}${b}</svg>`;
+}
+const gscData = [
+  {w:'Запрос «торт на заказ»', x:OX - 6, z:-8,
+    t:'Запрос «торт на заказ»: <b>5 000 показов</b> в месяц, а <b>кликов всего 50</b>. CTR, доля кликов, — 1%. Пекарня на третьем месте, но на неё почти не нажимают.', o:[
+    {t:'Переписать title и description страницы тортов: цены, сроки, фото', ok:1, r:'Да! Когда показов много, а кликов мало, сниппет не зовёт кликнуть. Понятный заголовок с пользой поднимает CTR.'},
+    {t:'Повторить «торт на заказ» в тексте сто раз', r:'Переспам не поможет: страница и так в топе, просто сниппет не цепляет.'},
+    {t:'Удалить страницу тортов', r:'Пять тысяч показов — пять тысяч шансов. Страницу надо улучшить, а не удалять.'}]},
+  {w:'Страница /dostavka', x:OX, z:-10,
+    t:'Страница доставки получала по 70 показов в день, а потом <b>упала до нуля</b>. В тот же день разработчики выкатили новую версию сайта.', o:[
+    {t:'Подождать: само пройдёт', r:'Падение до нуля само не проходит. Похоже, страницу закрыли от робота.'},
+    {t:'Купить ссылок на страницу доставки', r:'Ссылки не помогут, если страница закрыта от индексации. Сначала ищем причину.'},
+    {t:'Проверить, нет ли на странице noindex или запрета в robots.txt', ok:1, r:'Точно! Разработчики забыли убрать noindex с тестовой версии. Убираем, просим робота переобойти страницу, и через несколько дней она возвращается в выдачу.'}]},
+  {w:'Запрос «пекарня рядом»', x:OX + 6, z:-8,
+    t:'Запрос «пекарня рядом»: показы <b>взлетают по выходным</b>, особенно в субботу утром. А по выходным пекарня открывается только в 11:00.', o:[
+    {t:'Не обращать внимания на графики', r:'Графики — это голос покупателей. Они подсказывают, когда и что люди ищут.'},
+    {t:'Открываться в выходные пораньше и указать часы на сайте и на картах', ok:1, r:'Да! Данные поиска подсказывают, чего хотят люди. Теперь пекарня открыта с 8:00, и часы совпадают везде.'},
+    {t:'Закрываться по выходным', r:'Как раз тогда, когда нас ищут чаще всего? Нет уж.'}]}
+];
+const screens = gscData.map((d, i) => {
+  const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = Math.atan2(OX - d.x, 0 - d.z) + Math.PI; scene.add(g);
+  g.rotation.y = Math.atan2(OX - d.x, 6 - d.z);
+  mesh(new THREE.CylinderGeometry(.15, .25, 1.6, 8), M(0x3a2f4a), 0, .8, 0, g);
+  const fr = mesh(new THREE.BoxGeometry(4.3, 2.1, .12), M(0x2a3a6a, {emissive:0x5aa8e0, emissiveIntensity:.8}), 0, 2.7, 0, g);
+  const c = document.createElement('canvas'); c.width = 600; c.height = 260;
+  const tx = new THREE.CanvasTexture(c);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.78), new THREE.MeshBasicMaterial({map:tx}));
+  face.position.set(0, 2.7, .07); g.add(face);
+  const l = label(d.w, {h:.42}); l.position.y = 4.2; g.add(l);
+  cols.push({x:d.x, z:d.z, r:1.3});
+  return Object.assign({}, d, {id:i, g, fr, c, tx, drawn:null});
+});
+function setScreen(sc, on) {
+  sc.fr.material = on ? M(0x2ea078, {emissive:0x2ea078, emissiveIntensity:1.6}) : M(0x2a3a6a, {emissive:0x5aa8e0, emissiveIntensity:.8});
+  if (sc.drawn === on) return;
+  sc.drawn = on;
+  const img = new Image();
+  img.onload = () => { const x = sc.c.getContext('2d'); x.clearRect(0, 0, 600, 260); x.drawImage(img, 0, 0, 600, 260); sc.tx.needsUpdate = true; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(chartSVG(sc.id, on));
+}
+const FWN = 1800, fwGeo = new THREE.BufferGeometry(), fwP = new Float32Array(FWN * 3), fwC = new Float32Array(FWN * 3), fwV = new Float32Array(FWN * 3), fwL = new Float32Array(FWN), fwM = new Float32Array(FWN), fwH = new Float32Array(FWN * 3);
+fwGeo.setAttribute('position', new THREE.BufferAttribute(fwP, 3)); fwGeo.setAttribute('color', new THREE.BufferAttribute(fwC, 3));
+const fw = new THREE.Points(fwGeo, new THREE.PointsMaterial({size:.8, map:dotTex, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, fog:false}));
+fw.frustumCulled = false; fw.visible = false; scene.add(fw);
+const FWCOL = [[1, .4, .25], [1, .8, .25], [.35, .85, 1], [.5, 1, .45], [1, .45, .85], [.75, .55, 1]];
+const rockets = [];
+let fwI = 0, fwNext = 0, fwShow = false, finaleCam = false, lookUp = 0;
+function fwSpawn(x, y, z, vx, vy, vz, life, c, k) {
+  const i = fwI; fwI = (fwI + 1) % FWN;
+  fwP[i * 3] = x; fwP[i * 3 + 1] = y; fwP[i * 3 + 2] = z;
+  fwV[i * 3] = vx; fwV[i * 3 + 1] = vy; fwV[i * 3 + 2] = vz;
+  fwL[i] = fwM[i] = life; fwH[i * 3] = c[0] * k; fwH[i * 3 + 1] = c[1] * k; fwH[i * 3 + 2] = c[2] * k;
+}
+function launch(x, z) {
+  rockets.push({x, y:ground(x, z) + 1, z, vy:24 + Math.random() * 6, top:24 + Math.random() * 10, c:FWCOL[Math.floor(Math.random() * FWCOL.length)]});
+  beep(500, .5, 'sine', .015, 1400);
+}
+function burst(r) {
+  const n = 120, c2 = Math.random() < .35 ? FWCOL[Math.floor(Math.random() * FWCOL.length)] : r.c;
+  for (let i = 0; i < n; i++) {
+    let x = Math.random() * 2 - 1, y = Math.random() * 2 - 1, z = Math.random() * 2 - 1; const l = Math.hypot(x, y, z) || 1, sp = 8 + Math.random() * 4;
+    fwSpawn(r.x, r.y, r.z, x / l * sp, y / l * sp + 1.5, z / l * sp, 1.6 + Math.random() * .9, i % 3 ? r.c : c2, 3.2);
+  }
+  beep(90, .6, 'triangle', .07, 40);
+}
+function fwUpdate(dt, zone, p) {
+  const on = zone === 0 && (fwShow || s.step >= 25);
+  if (on) {
+    fwNext -= dt;
+    if (fwNext <= 0) {
+      fwNext = fwShow ? .45 + Math.random() * .45 : 1.6 + Math.random() * 1.8;
+      let x, z;
+      if (fwShow) {
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw), d = 24 + Math.random() * 14, l = (Math.random() * 2 - 1) * 16;
+        x = p.x + fx * d + Math.cos(yaw) * l; z = p.z + fz * d - Math.sin(yaw) * l;
+      } else { x = (Math.random() * 2 - 1) * 24; z = 8 + (Math.random() * 2 - 1) * 24; }
+      launch(x, z);
+    }
+  }
+  if (!on && !rockets.length && !fw.visible) return;
+  fw.visible = zone === 0;
+  for (let k = rockets.length - 1; k >= 0; k--) {
+    const r = rockets[k];
+    r.y += r.vy * dt; r.vy -= 9 * dt;
+    fwSpawn(r.x + (Math.random() - .5) * .2, r.y, r.z + (Math.random() - .5) * .2, 0, -2, 0, .45, [1, .75, .4], 1.8);
+    if (r.y >= r.top || r.vy < 4) { burst(r); rockets.splice(k, 1); }
+  }
+  let live = 0;
+  const drag = Math.exp(-1.3 * dt);
+  for (let i = 0; i < FWN; i++) {
+    if (fwL[i] <= 0) continue;
+    live++;
+    fwL[i] -= dt;
+    const j = i * 3;
+    if (fwL[i] <= 0) { fwC[j] = fwC[j + 1] = fwC[j + 2] = 0; continue; }
+    fwV[j] *= drag; fwV[j + 1] = fwV[j + 1] * drag - 5 * dt; fwV[j + 2] *= drag;
+    fwP[j] += fwV[j] * dt; fwP[j + 1] += fwV[j + 1] * dt; fwP[j + 2] += fwV[j + 2] * dt;
+    const a = Math.pow(fwL[i] / fwM[i], 1.3) * (Math.random() < .08 ? .3 : 1);
+    fwC[j] = fwH[j] * a; fwC[j + 1] = fwH[j + 1] * a; fwC[j + 2] = fwH[j + 2] * a;
+  }
+  fwGeo.attributes.position.needsUpdate = true; fwGeo.attributes.color.needsUpdate = true;
+  if (!live && !on && !rockets.length) fw.visible = false;
+}
+
 /* ---------- HUD ---------- */
 $('pips').innerHTML = Array.from({length:10}, () => '<i></i>').join('');
 function pageNow() {
@@ -1123,7 +1383,12 @@ function quest() {
     case 17: return player.position.x > 300 ? `Разберитесь с двойниками в Зале Зеркал: <b>${s.mir.length} из 4</b>` : 'Войдите в <b>Библиотеку</b> за мельницей';
     case 18: return `Выберите честные печати разметки: <b>${s.stamps.length} из 4</b>`;
     case 19: return `Зажгите постаменты E-E-A-T: <b>${s.eeat.length} из 4</b>. Не попадитесь Двойнику!`;
-    default: return 'Все четыре главы пройдены! Пекарня на <b>первом месте</b> с расширенным сниппетом';
+    case 20: return 'Найдите <b>Картографа Гео</b> у Обсерватории к юго-западу от площади';
+    case 21: return player.position.x < -300 ? `Сверьте название, адрес и телефон на вывесках: <b>${s.nap.length} из 3</b>` : 'Войдите в <b>Обсерваторию</b>';
+    case 22: return `Ответьте на отзывы покупателей: <b>${s.rev.length} из 3</b>`;
+    case 23: return `Разберитесь с графиками у телескопа: <b>${s.gsc.length} из 3</b>`;
+    case 24: return 'Вернитесь к <b>Старейшине Индексу</b> на площади';
+    default: return 'Все пять глав пройдены! Вы — настоящий <b>Хранитель Выдачи</b>. Гуляйте и любуйтесь салютом';
   }
 }
 let toastT = 0;
@@ -1222,6 +1487,12 @@ function talkElder() {
     {s:EL, t:'Но радоваться рано. Видишь красную тень над северными горами? Это <b>Спам-Дракон</b>. Он строит ферму мусорных ссылок и хочет забрать всю выдачу себе.'},
     {s:EL, t:'Путь к нему лежит через <b>Шахты Ссылок</b> на востоке. Там тебя ждёт гном Анкор. Отдохни, Хранитель, и в путь.'}
   ], () => { setStep(6); showEnd(1); });
+  if (s.step === 24) return talk([
+    {s:EL, t:'Хранитель! Посмотри, какой закат над королевством... И слышишь? Жители затеяли праздник.', fn:startShow},
+    {s:EL, t:'Пекарня на первом месте и в выдаче, и на карте. Быстрый сайт, честная разметка, настоящие отзывы. А главное, люди находят то, что ищут.'},
+    {s:EL, t:'Запомни главный секрет: поисковик хочет того же, что и люди. Делай сайт полезным для людей, и выдача будет на твоей стороне.'},
+    {s:EL, t:'Этот салют в твою честь. С сегодняшнего дня ты — <b>Хранитель Выдачи</b>!'}
+  ], () => { finaleCam = false; fwShow = false; setStep(25); setTimeout(() => showEnd(5), 900); });
   const hint = {
     1:'Мост за деревней, иди по тропинке к реке. Мостовик Редирект ждёт там.',
     2:'Мост снова стоит! Теперь в лес, к Травнице Семантике.',
@@ -1230,8 +1501,9 @@ function talkElder() {
     6:'Гном Анкор ждёт тебя у Шахт Ссылок на востоке. Иди по тропинке от площади.',
     12:'Первое место в выдаче! Но сайт пекарни грузится очень медленно, и люди уходят. Инженер Пинг ждёт у Башни Скорости на западе: иди по тропинке от площади.',
     16:'Сайт летает! Но странное дело: в выдаче появились двойники нашей пекарни. Библиотекарь Схема ждёт тебя у Библиотеки за мельницей.',
-    20:'Ты настоящий Хранитель Выдачи! Пекарня на первом месте, сниппет со звёздами, а мельница крутится без устали.'
-  }[s.step] || (s.step < 12 ? 'Шахты Ссылок на востоке. Анкор подскажет, что делать. Удачи, Хранитель!' : s.step < 16 ? 'Башня Скорости на западе. Инженер Пинг подскажет, что делать.' : 'Библиотека за мельницей. Библиотекарь Схема подскажет, что делать.');
+    20:'Сниппет со звёздами, отличная работа! Но вот беда: когда люди ищут «пекарня рядом», на карте нас не найти. Картограф Гео ждёт у Обсерватории к юго-западу от площади.',
+    25:'Ты настоящий Хранитель Выдачи! Пекарня на первом месте и в выдаче, и на карте, а мельница крутится без устали.'
+  }[s.step] || (s.step < 12 ? 'Шахты Ссылок на востоке. Анкор подскажет, что делать. Удачи, Хранитель!' : s.step < 16 ? 'Башня Скорости на западе. Инженер Пинг подскажет, что делать.' : s.step < 20 ? 'Библиотека за мельницей. Библиотекарь Схема подскажет, что делать.' : 'Обсерватория к юго-западу от площади. Картограф Гео подскажет, что делать.');
   talk([{s:EL, t:hint}]);
 }
 function talkRedirect() {
@@ -1506,6 +1778,79 @@ function pedAct(e) {
     ], () => { setStep(20); showEnd(4); });
   }
 }
+const GO = 'Картограф Гео';
+function enterObs() { tp(OX + 11, 0, Math.PI / 2); beep(440, .4, 'triangle', .06, 880); toast('Обсерватория'); hud(true); save(); }
+function exitObs() { tp(-32.6, 34, -Math.PI / 2); beep(440, .3, 'triangle', .06, 220); hud(true); save(); }
+function placeGeo() {
+  const n = npcs.geo, inside = s.step >= 21, x = inside ? OX + 4 : -31, z = inside ? 3.5 : 29.5;
+  n.g.position.set(x, ground(x, z), z); n.col.x = x; n.col.z = z; n.home = Math.PI / 2;
+}
+function obsDoorAct() {
+  if (s.step >= 21) return enterObs();
+  if (s.step === 20) return talk([{s:'Обсерватория', t:'Дверь заперта. Рядом стоит Картограф Гео: ключ у него.'}]);
+  talk([{s:'Обсерватория', t:'На двери табличка: «Звездочёты заняты. Приходите, когда наведёте порядок в Библиотеке».'}]);
+}
+function talkGeo() {
+  if (s.step < 20) return talk([{s:GO, t:'Я составляю карту королевства. Загляни ко мне, когда в Библиотеке будет порядок.'}]);
+  if (s.step === 20) return talk([
+    {s:GO, t:'Приветствую, Хранитель! Я Картограф Гео, смотритель Обсерватории. Отсюда видно весь город и всех, кто ищет что-то <b>рядом</b>.'},
+    {s:GO, t:'Пекарня на первом месте в обычной выдаче. Но когда человек ищет «пекарня рядом» с телефона, поисковик показывает <b>карту</b> с несколькими ближайшими местами. Нас там нет!'},
+    {s:GO, t:'Как называется работа над тем, чтобы тебя находили на картах и по запросам «рядом»?', q:[
+      {t:'Контекстная реклама', r:'Реклама — это платные места с пометкой «Реклама». А нам нужны бесплатные места на карте.'},
+      {t:'Локальное SEO', ok:1, r:'Да! Локальное SEO — это карточка компании на картах, одинаковые адрес и телефон везде, отзывы и ответы на них.'},
+      {t:'Международное SEO', r:'Это когда сайт продвигают в разных странах и на разных языках. А нам нужен свой район.'}
+    ]},
+    {s:GO, t:'Места на карте поисковик выбирает по трём признакам: <b>близость</b> к человеку, <b>соответствие</b> запросу и <b>известность</b>: отзывы, рейтинг, упоминания.'},
+    {s:GO, t:'Заходи в Обсерваторию, дверь открыта. Начнём с вывесок у западной стены: с ними что-то не так.'}
+  ], () => { setStep(21); apply(true); toast('Войдите в Обсерваторию'); });
+  if (s.step === 21) return talk([{s:GO, t:`Осталось вывесок: ${3 - s.nap.length}. Они у западной стены. Название, адрес и телефон должны совпадать с сайтом.`}]);
+  if (s.step === 22) return talk([{s:GO, t:`Покупатели ждут ответа у южной стены: ещё ${3 - s.rev.length}. Отвечай вежливо и по делу.`}]);
+  if (s.step === 23) return talk([{s:GO, t:'Экраны вокруг телескопа показывают данные Панели вебмастера: показы, клики и запросы. Подойди к каждому.'}]);
+  talk([{s:GO, t:'Пекарня на первом месте на карте! Звёзды сегодня яркие, как никогда.'}]);
+}
+function boardAct(b) {
+  if (s.step !== 21) return;
+  talk([{s:b.w, t:b.t}, {s:b.w, t:'Какие данные указать?', q:b.o, set:() => { if (!s.nap.includes(b.id)) s.nap.push(b.id); setBoard5(b, true); beep(880, .25, 'triangle', .06, 1320); }}], afterNap);
+}
+function afterNap() {
+  if (s.nap.length >= 3) talk([
+    {s:GO + ' (эхо)', t:'Все вывески совпадают с сайтом! Смотри на карту: над пекарней зажглась метка. Теперь поисковик уверен, где она и как с ней связаться.'},
+    {s:GO + ' (эхо)', t:'Но на карте рядом соседи с сотнями отзывов. У южной стены стоят наши покупатели: они оставили отзывы. <b>Ответь каждому.</b>'}
+  ], () => { setStep(22); apply(true); toast('Ответьте на 3 отзыва'); });
+  else { hud(); save(); toast(`Вывеска исправлена. Осталось: ${3 - s.nap.length}`); }
+}
+function custAct(c) {
+  if (s.step < 22) return talk([{s:c.name, t:'Я жду, когда пекарня ответит на мой отзыв. Но сначала разберитесь с вывесками.'}]);
+  if (s.step > 22 || s.rev.includes(c.id)) return talk([{s:c.name, t:c.st >= 4 ? 'Спасибо за ответ! Обязательно зайду за хлебом на закваске.' : 'Спасибо, что ответили. Дам пекарне ещё один шанс!'}]);
+  talk([
+    {s:c.name, t:`<span style="color:#e7a100;letter-spacing:2px">${'★★★★★'.slice(0, c.st)}${'☆☆☆☆☆'.slice(0, 5 - c.st)}</span><br>«${c.t}»`},
+    {s:'Ответ пекарни', t:'Как ответить на этот отзыв?', q:c.o, set:() => { if (!s.rev.includes(c.id)) s.rev.push(c.id); setCust(c, true); beep(660, .25, 'triangle', .06, 990); }}
+  ], afterRev);
+}
+function afterRev() {
+  if (s.rev.length >= 3) talk([
+    {s:GO + ' (эхо)', t:'Рейтинг пекарни вырос до <b>4,9</b>, а на карте она поднялась на первое место! Ответы на отзывы видят все, кто выбирает, куда пойти.'},
+    {s:GO + ' (эхо)', t:'Последняя загадка — у телескопа. Его экраны показывают <b>Панель вебмастера</b>: по каким запросам нас видят в поиске и как часто кликают. Подойди к каждому из трёх экранов.'}
+  ], () => { setStep(23); apply(true); toast('Разберитесь с тремя графиками у телескопа'); });
+  else { hud(); save(); toast(`Ответ опубликован. Осталось: ${3 - s.rev.length}`); }
+}
+function screenAct(sc) {
+  if (s.step < 23) return talk([{s:sc.w, t:'Экран мерцает. Графики пока непонятны: сначала помоги Гео с картой.'}]);
+  if (s.step > 23 || s.gsc.includes(sc.id)) return;
+  talk([
+    {s:sc.w, t:() => sc.t + '<div style="margin-top:8px">' + chartSVG(sc.id, false).replace('width="300" height="130"', 'style="width:100%;max-width:340px;height:auto;display:block"') + '</div>'},
+    {s:sc.w, t:'Что делать?', q:sc.o, set:() => { if (!s.gsc.includes(sc.id)) s.gsc.push(sc.id); setScreen(sc, true); beep(990, .25, 'triangle', .06, 1480); }}
+  ], afterGsc);
+}
+function afterGsc() {
+  if (s.gsc.length >= 3) talk([
+    {s:GO + ' (эхо)', t:() => 'Все три графика пошли вверх!' + '<div style="margin-top:8px">' + chartSVG(0, true).replace('width="300" height="130"', 'style="width:100%;max-width:340px;height:auto;display:block"') + '</div>'},
+    {s:GO + ' (эхо)', t:'Запомни: Панель вебмастера — это глаза Хранителя. Там видно показы, клики, CTR и ошибки индексации. Заглядывай туда регулярно, и беду заметишь раньше, чем она случится.'},
+    {s:GO + ' (эхо)', t:'Ты прошёл всё, Хранитель. Солнце садится. Иди к <b>Старейшине Индексу</b> на площадь: там тебя ждут.'}
+  ], () => { setStep(24); toast('Вернитесь к Старейшине Индексу'); });
+  else { hud(); save(); toast(`График исправлен. Осталось: ${3 - s.gsc.length}`); }
+}
+function startShow() { if (fwShow) return; fwShow = true; finaleCam = true; fwNext = 0; pitch = .12; }
 const PG = 'Инженер Пинг';
 function enterTower() { tp(0, TZ + 10, 0); beep(520, .3, 'triangle', .06, 1040); toast('Башня Скорости'); hud(true); save(); }
 function exitTower() { race = null; tp(-65, -26, -Math.PI / 2); beep(520, .3, 'triangle', .06, 260); hud(true); save(); }
@@ -1580,6 +1925,12 @@ function raceWin(tt) {
 }
 
 const inter = [
+  {o:npcs.geo.g, r:3.4, name:'Картограф Гео', verb:'Поговорить', act:talkGeo},
+  {o:obsDoor, r:4, name:'Обсерватория', verb:() => s.step >= 21 ? 'Войти' : 'Осмотреть', act:obsDoorAct},
+  {o:exitO, r:3.8, name:'наружу', verb:'Выйти', act:exitObs},
+  ...boards.map(b => ({o:b.g, r:3.4, name:b.w, verb:'Исправить', act:() => boardAct(b), off:() => s.step !== 21 || s.nap.includes(b.id)})),
+  ...custs.map(c => ({o:c.n.g, r:3.2, name:c.name, verb:'Ответить', act:() => custAct(c)})),
+  ...screens.map(sc => ({o:sc.g, r:3.4, name:sc.w, verb:'Изучить', act:() => screenAct(sc), off:() => s.step > 23 || s.gsc.includes(sc.id)})),
   {o:npcs.ping.g, r:3.4, name:'Инженер Пинг', verb:'Поговорить', act:talkPing},
   {o:npcs.schema.g, r:3.4, name:'Библиотекарь Схема', verb:'Поговорить', act:talkSchema},
   {o:libDoor, r:4, name:'Библиотека', verb:() => s.step >= 17 ? 'Войти' : 'Осмотреть', act:libDoorAct},
@@ -1609,13 +1960,13 @@ function placeCrawler() {
   c.g.position.set(x, H(x, z), z); c.col.x = x; c.col.z = z;
 }
 function needs(id) {
-  return {elder:s.step === 0 || s.step === 5, redirect:s.step === 1, sem:s.step === 2, crawler:false, anchor:s.step === 6 || s.step === 8, ping:s.step === 12, schema:s.step === 16}[id];
+  return {elder:s.step === 0 || s.step === 5 || s.step === 24, geo:s.step === 20, cust0:s.step === 22 && !s.rev.includes(0), cust1:s.step === 22 && !s.rev.includes(1), cust2:s.step === 22 && !s.rev.includes(2), redirect:s.step === 1, sem:s.step === 2, crawler:false, anchor:s.step === 6 || s.step === 8, ping:s.step === 12, schema:s.step === 16}[id];
 }
 function target() {
-  let g = {0:npcs.elder.g, 1:npcs.redirect.g, 2:npcs.sem.g, 4:rune, 5:npcs.elder.g, 6:npcs.anchor.g, 7:gate, 8:npcs.anchor.g, 10:doorG, 12:npcs.ping.g, 13:towerDoor, 15:padS, 16:npcs.schema.g, 17:libDoor}[s.step] || null;
-  const zo = (x, z) => z > 300 ? 1 : z < -300 ? 2 : x > 300 ? 3 : 0, pz = zo(player.position.x, player.position.z);
-  if ((s.step === 7 && pz === 1) || (s.step === 13 && pz === 2) || (s.step === 15 && race) || (s.step === 17 && pz === 3)) g = null;
-  if (g && zo(g.position.x, g.position.z) !== pz) g = pz === 1 ? exitG : pz === 2 ? exitT : pz === 3 ? exitL : [null, gate, towerDoor, libDoor][zo(g.position.x, g.position.z)];
+  let g = {0:npcs.elder.g, 1:npcs.redirect.g, 2:npcs.sem.g, 4:rune, 5:npcs.elder.g, 6:npcs.anchor.g, 7:gate, 8:npcs.anchor.g, 10:doorG, 12:npcs.ping.g, 13:towerDoor, 15:padS, 16:npcs.schema.g, 17:libDoor, 20:npcs.geo.g, 21:obsDoor, 22:obsDoor, 23:obsDoor, 24:npcs.elder.g}[s.step] || null;
+  const zo = (x, z) => z > 300 ? 1 : z < -300 ? 2 : x > 300 ? 3 : x < -300 ? 4 : 0, pz = zo(player.position.x, player.position.z);
+  if ((s.step === 7 && pz === 1) || (s.step === 13 && pz === 2) || (s.step === 15 && race) || (s.step === 17 && pz === 3) || (s.step >= 21 && s.step <= 23 && pz === 4)) g = null;
+  if (g && zo(g.position.x, g.position.z) !== pz) g = pz === 1 ? exitG : pz === 2 ? exitT : pz === 3 ? exitL : pz === 4 ? exitO : [null, gate, towerDoor, libDoor, obsDoor][zo(g.position.x, g.position.z)];
   return g;
 }
 function interact() {
@@ -1624,12 +1975,22 @@ function interact() {
 }
 
 function showEnd(ch) {
+  if (ch === 5) {
+    $('endKick').textContent = 'Глава 5 пройдена · Финал'; $('endH').textContent = 'Хранитель Выдачи';
+    $('endBody').innerHTML = `<p>Пекарня у Мельницы на первом месте и в выдаче, и на карте. Адрес и телефон совпадают везде, покупатели получили ответы, а графики в Панели вебмастера растут. Над деревней гремит салют!</p>
+  <div class="stats"><div><b>5</b><span>глав пройдено</span></div><div><b>${LESSONS.length}</b><span>уроков SEO в журнале</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">В финале вы освоили <b>локальное SEO</b>: одинаковые название, адрес и телефон (NAP), <b>ответы на отзывы</b> и <b>Панель вебмастера</b> с показами, кликами и CTR. Спасибо за игру! Можно гулять дальше и смотреть салют, а все уроки ждут в журнале (клавиша J).</p>`;
+    $('end').hidden = false; playing = false;
+    [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, .35, 'triangle', .06), i * 140));
+    return;
+  }
   if (ch === 4) {
     $('endKick').textContent = 'Глава 4 пройдена'; $('endH').textContent = 'Сниппет со звёздами';
     $('endBody').innerHTML = `<p>Двойники исчезли, Копипаст-Двойник растаял, а в выдаче теперь одна настоящая страница пекарни с расширенным сниппетом.</p>
   <div class="stats"><div><b>${s.mir.length}</b><span>двойника убрано</span></div><div><b>${s.stamps.length}</b><span>честных печати разметки</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
   ${snippet()}
-  <p style="margin-top:12px">Что вы освоили: <b>canonical</b>, 301 и noindex против дублей, <b>структурированные данные</b> schema.org и <b>E-E-A-T</b>. Все уроки собраны в журнале знаний (клавиша J).</p>`;
+  <p style="margin-top:12px">Что вы освоили: <b>canonical</b>, 301 и noindex против дублей, <b>структурированные данные</b> schema.org и <b>E-E-A-T</b>. Дальше Обсерватория: пекарню пора вывести на карту. Все уроки собраны в журнале знаний (клавиша J).</p>`;
     $('end').hidden = false; playing = false;
     [392, 523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, .3, 'triangle', .06), i * 130));
     return;
@@ -1746,6 +2107,9 @@ function update(dt, t) {
   if (p.z < -300) {
     const dx = cx, dz = cz - TZ, r = Math.hypot(dx, dz);
     if (r > 16.8) { cx = dx * 16.8 / r; cz = TZ + dz * 16.8 / r; }
+  } else if (p.x < -300) {
+    const dx = cx - OX, dz = cz, r = Math.hypot(dx, dz);
+    if (r > 18.6) { cx = OX + dx * 18.6 / r; cz = dz * 18.6 / r; }
   } else if (p.x > 300) {
     cx = Math.max(LX - 16.8, Math.min(LX + 16.8, cx)); cz = Math.max(-22.8, Math.min(22.8, cz));
   } else if (p.z > 300) {
@@ -1757,7 +2121,8 @@ function update(dt, t) {
     }
   }
   camera.position.set(cx, Math.max(camT.y + Math.sin(pitch) * dist, ground(cx, cz) + .7), cz);
-  if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT);
+  lookUp += ((finaleCam ? 7 : 0) - lookUp) * (1 - Math.exp(-2 * dt));
+  if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT.x, camT.y + lookUp, camT.z);
   sun.position.set(p.x + 30, p.y + 50, p.z + 20); sun.target.position.copy(p);
 
   // мир
@@ -1812,27 +2177,33 @@ function update(dt, t) {
   runeMark.visible = s.step === 4;
   runeMark.position.y = 4.9 + Math.sin(t * 3) * .15;
   const tg = target();
-  beacon.visible = !!tg && playing;
+  beacon.visible = !!tg && playing && !finaleCam;
   if (tg) { beacon.position.set(tg.position.x, tg.position.y + 30, tg.position.z); beacon.material.opacity = .2 + Math.sin(t * 2.5) * .07; }
 
   // глава 2
-  const zone = p.z > 300 ? 1 : p.z < -300 ? 2 : p.x > 300 ? 3 : 0;
+  const zone = p.z > 300 ? 1 : p.z < -300 ? 2 : p.x > 300 ? 3 : p.x < -300 ? 4 : 0;
   if (zone !== wasMine) {
     wasMine = zone;
-    const c = [SKY, 0x1c1622, 0x9fb6d2, 0x2a2038][zone];
+    const dusk = zone === 0 && s.step >= 24;
+    const c = dusk ? 0x8a5c7e : [SKY, 0x1c1622, 0x9fb6d2, 0x2a2038, 0x0f1530][zone];
     scene.background.setHex(c); scene.fog.color.setHex(c);
-    scene.fog.near = [70, 14, 25, 18][zone]; scene.fog.far = [230, 80, 95, 85][zone];
-    hemi.intensity = [.62, .32, .5, .42][zone]; sun.intensity = [.85, .3, .4, .2][zone];
-    PLs.forEach((l, i) => { const c2 = zoneLights[zone][i]; if (c2) { l.color.setHex(c2[0]); l.intensity = c2[1]; l.distance = c2[2]; l.position.set(c2[3], c2[4], c2[5]); } else l.intensity = 0; });
+    scene.fog.near = [70, 14, 25, 18, 25][zone]; scene.fog.far = [230, 80, 95, 85, 120][zone];
+    hemi.intensity = dusk ? .42 : [.62, .32, .5, .42, .4][zone]; sun.intensity = dusk ? .55 : [.85, .3, .4, .2, .2][zone];
+    hemi.color.setHex(dusk ? 0xffd2b8 : 0xe8f6ff); sun.color.setHex(dusk ? 0xffa060 : 0xfff0d0);
+    skyMat.uniforms.top.value.setHex(dusk ? 0x34397e : 0x2f7fd8); skyMat.uniforms.hor.value.setHex(dusk ? 0xffa070 : SKY);
+    skyMat.uniforms.sd.value.set(dusk ? -60 : 30, dusk ? 9 : 50, dusk ? 30 : 20).normalize();
+    obsStars.visible = zone === 4;
+    const zl = dusk ? [[0xffb060, 1.2, 26, 0, 5, 8], [0xffb060, .9, 20, -14, 4, 9], [0xffb060, .9, 20, 13, 4, 9], [0xffb060, .8, 20, 0, 6, 24]] : zoneLights[zone];
+    PLs.forEach((l, i) => { const c2 = zl[i]; if (c2) { l.color.setHex(c2[0]); l.intensity = c2[1]; l.distance = c2[2]; l.position.set(c2[3], c2[4], c2[5]); } else l.intensity = 0; });
     sky.visible = zone === 0;
-    motes.material.color.setHex([0xfff2b0, 0xff9a4a, 0x8fe9ff, 0xffd27a][zone]);
+    motes.material.color.setHex([0xfff2b0, 0xff9a4a, 0x8fe9ff, 0xffd27a, 0xaecbff][zone]);
     if (zone !== 2) race = null;
     hud(true);
   }
   sky.position.copy(camera.position);
   wind.value = t;
   if (motes.visible) {
-    const up = [.15, 1, .6, .2][zone], wr = (v, c) => c + ((((v - c) % 40) + 60) % 40) - 20, pa2 = motesGeo.attributes.position;
+    const up = [.15, 1, .6, .2, .3][zone], wr = (v, c) => c + ((((v - c) % 40) + 60) % 40) - 20, pa2 = motesGeo.attributes.position;
     for (let i = 0; i < PN; i++) {
       const b = motesBase[i];
       pa2.setXYZ(i, wr(b[0] + Math.sin(t * .3 + b[3]) * 1.5, p.x), p.y + .3 + ((b[1] + t * up * b[4]) % 8), wr(b[2] + Math.cos(t * .25 + b[3]) * 1.5, p.z));
@@ -1928,6 +2299,12 @@ function update(dt, t) {
       }
     }
   }
+  // Глава 5
+  fwUpdate(dt, zone, p);
+  scopeTube.rotation.y = Math.sin(t * .2) * .8;
+  bigPin.visible = s.step >= 22;
+  bigPin.userData.rate.visible = s.step >= 23;
+  bigPin.position.y = .2 + Math.sin(t * 2) * .2;
   // стрелка к цели
   if (tg && playing) {
     const dx = tg.position.x - p.x, dz = tg.position.z - p.z, dd = Math.hypot(dx, dz);
@@ -1967,6 +2344,12 @@ function apply(keepPos) {
   defeatT = -1;
   placePing();
   placeSchema();
+  placeGeo();
+  boards.forEach(b => setBoard5(b, s.nap.includes(b.id)));
+  custs.forEach(c => setCust(c, s.rev.includes(c.id)));
+  screens.forEach(sc => setScreen(sc, s.gsc.includes(sc.id)));
+  rockets.length = 0; fwShow = false; finaleCam = false;
+  wasMine = null;
   mirrors.forEach(m => setMir(m, s.mir.includes(m.id)));
   stamps.forEach(setStamp);
   eeat.forEach(e => setPed(e, s.eeat.includes(e.id)));
@@ -1983,7 +2366,7 @@ function apply(keepPos) {
 }
 function restore(d) {
   s = Object.assign(JSON.parse(JSON.stringify(DEF)), d || {});
-  s.step = Math.max(0, Math.min(20, s.step | 0));
+  s.step = Math.max(0, Math.min(25, s.step | 0));
   s.fix = Array.isArray(s.fix) ? s.fix.filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < 5 && a.indexOf(n) === i) : [];
   s.got = Array.isArray(s.got) ? s.got.filter(n => crystals[n] && crystals[n].good) : [];
   s.bad = Array.isArray(s.bad) ? s.bad.filter(n => crystals[n] && !crystals[n].good) : [];
@@ -1991,6 +2374,7 @@ function restore(d) {
   const ids = (a, arr, good) => Array.isArray(a) ? a.filter(n => arr[n] && (good === undefined || !!arr[n].good === good)) : [];
   s.mir = ids(s.mir, mirrors); s.stamps = ids(s.stamps, stamps, true); s.stampsBad = ids(s.stampsBad, stamps, false); s.eeat = ids(s.eeat, eeat);
   s.ore = ids(s.ore, ores, true); s.oreBad = ids(s.oreBad, ores, false); s.levers = ids(s.levers, levers); s.towers = ids(s.towers, towers);
+  s.nap = ids(s.nap, boards); s.rev = ids(s.rev, custs); s.gsc = ids(s.gsc, screens);
   if (typeof s.px !== 'number' || typeof s.pz !== 'number') { s.px = 0; s.pz = 16; }
   apply();
 }
@@ -2013,7 +2397,10 @@ const LESSONS = [
   [15, 'Core Web Vitals', 'LCP — как быстро видно главное, INP — отклик на нажатия, CLS — стабильность вёрстки. Mobile-first: сайт должен быть удобен на телефоне.'],
   [18, 'Дубли страниц', 'canonical для копий с параметрами, 301 с http на https, noindex для тестовых копий, уникальный контент против копипаста.'],
   [19, 'Структурированные данные', 'Разметка schema.org (LocalBusiness, Product, отзывы, FAQ) даёт расширенный сниппет. Размечать можно только правду, которая есть на странице.'],
-  [20, 'E-E-A-T', 'Опыт, экспертность, авторитетность и доверие: показывай, кто ты, что умеешь и почему тебе можно верить.']
+  [20, 'E-E-A-T', 'Опыт, экспертность, авторитетность и доверие: показывай, кто ты, что умеешь и почему тебе можно верить.'],
+  [22, 'Локальное SEO и NAP', 'Название, адрес и телефон (NAP) должны совпадать на сайте, на картах и в справочниках. Заполни и подтверди карточку компании: часы, фото, категорию.'],
+  [23, 'Отзывы', 'Отвечай на все отзывы, и на плохие тоже: вежливо и с решением. Покупать отзывы и писать фальшивые нельзя.'],
+  [24, 'Панель вебмастера', 'Показы, клики, CTR и ошибки индексации. Много показов и мало кликов — улучшай сниппет. Резкое падение до нуля — ищи noindex и robots.txt.']
 ];
 let jWas = false;
 function openJournal() {
@@ -2034,7 +2421,7 @@ addEventListener('keydown', e => {
 let musicOn = true;
 try { musicOn = localStorage.getItem('hranitel-music') !== '0'; } catch (e) {}
 let mT = 0, mStep = 0;
-const SCALES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 4, 7, 11], [0, 2, 3, 7, 9]], ROOTS = [261.6, 196, 293.7, 220];
+const SCALES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 4, 7, 11], [0, 2, 3, 7, 9], [0, 2, 5, 7, 9]], ROOTS = [261.6, 196, 293.7, 220, 174.6];
 const MEL = [0, 2, 4, 2, 1, 3, 4, 6, 5, 4, 2, 3, 1, 2, 0, -1];
 function tone(f, t0, d, v, type) {
   const o = AC.createOscillator(), g = AC.createGain();
