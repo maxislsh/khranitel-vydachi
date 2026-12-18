@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Хранитель Выдачи</title>
+<meta name="claude:search" content="Браузерная 3D-игра с видом от третьего лица в сказочном low-poly мире, где сайты — это деревни, а поисковая выдача — королевство. Игрок чинит мост 301-редиректом, собирает кристаллы ключевых слов в лесу и составляет title и description, чтобы вернуть пекарню на первую страницу. Во второй главе игрок добывает качественные ссылки в шахтах, учится анкорам и перелинковке и побеждает Спам-Дракона, отклоняя башни фермы ссылок. В третьей главе игрок ускоряет сайт в Башне Скорости: сжимает картинки, откладывает скрипты, включает кэш и проходит забег загрузки на время. Обучающая RPG про SEO-оптимизацию с диалогами и квестами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#1d1a2b;--panel:rgba(29,26,43,.88);--crust:#ff8c42;--wheat:#ffd9a8;--fg:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font:16px/1.5 Rubik,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+#rank{position:fixed;left:14px;top:14px;padding:12px 16px;width:230px;pointer-events:none}
+#rank .site{font-size:13px;color:var(--wheat)}
+#rank .pg{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+#rank .pg b{font:44px/1 'Russo One',sans-serif}
+#rank .pg span{font-size:14px;opacity:.85}
+#pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#pips i{height:7px;border-radius:4px;background:rgba(255,255,255,.18)}
+#pips i.on{background:var(--crust)}
+#rank .tr{margin-top:8px;font-size:13px;opacity:.9}
+#rank.pulse{animation:pulse .9s}
+@keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.07);box-shadow:0 0 0 4px var(--crust)}100%{transform:scale(1)}}
+#quest{position:fixed;right:14px;top:14px;padding:12px 16px;width:300px;pointer-events:none}
+#quest h2{margin:0 0 4px;font:15px 'Russo One',sans-serif;color:var(--crust)}
+#quest p{margin:0;font-size:15px}
+#quest .hint{margin-top:8px;font-size:13px;opacity:.7}
+#prompt{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 18px;border:0;color:var(--fg);font-size:16px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#prompt kbd{background:var(--crust);color:var(--ink);border-radius:6px;padding:1px 8px;margin-right:8px;font-weight:700}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:10px 18px;font-weight:500;max-width:min(520px,60vw);text-align:center;border:2px solid var(--crust);pointer-events:none}
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));padding:16px 20px 14px;max-height:70vh;overflow:auto}
+#dname{display:inline-block;background:var(--crust);color:var(--ink);font:15px 'Russo One',sans-serif;padding:3px 12px;border-radius:8px;margin-bottom:8px}
+#dtext{font-size:17px;line-height:1.5}
+#dtext b{color:var(--wheat)}
+#dch{display:grid;gap:8px;margin-top:12px}
+#dch button{min-height:44px;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--fg)}
+#dch button:hover{border-color:var(--crust);background:rgba(255,140,66,.15)}
+#dch button span{color:var(--crust);font-weight:700;margin-right:8px}
+#dnext{display:block;margin:10px 0 0 auto;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--crust);color:var(--ink);font-weight:700}
+.serp{background:#fff;color:#202124;border-radius:10px;padding:12px 16px;margin-top:10px;font-family:Arial,sans-serif;text-align:left}
+.serp .u{font-size:13px;color:#4d5156}
+.serp .t{font-size:19px;color:#1a0dab;line-height:1.3;margin:2px 0}
+.serp .d{font-size:14px;color:#4d5156;line-height:1.45}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(180deg,rgba(29,26,43,.15),rgba(29,26,43,.8))}
+.card{width:min(620px,100%);padding:28px 30px;max-height:100%;overflow:auto}
+.card .kick{color:var(--crust);font-weight:500}
+.card h1{font:clamp(36px,7vw,56px)/1.05 'Russo One',sans-serif;margin:6px 0 12px}
+.card p{margin:0 0 12px;font-size:16px}
+.keys{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:14px;opacity:.9}
+kbd{font:600 13px Rubik,sans-serif;background:rgba(255,255,255,.14);border-radius:5px;padding:1px 6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button{min-height:48px;padding:10px 26px;border-radius:12px;border:0;background:var(--crust);color:var(--ink);font-weight:700;font-size:17px}
+.btns button:disabled{opacity:.5;cursor:wait}
+.btns .ghost{background:transparent;color:var(--fg);border:2px solid rgba(255,255,255,.3)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font:30px/1.1 'Russo One',sans-serif;color:var(--crust)}
+.stats span{font-size:13px;opacity:.85}
+.touch-only{display:none}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:rgba(29,26,43,.35);border:2px solid rgba(255,255,255,.35);touch-action:none;display:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,140,66,.85)}
+#act{position:fixed;right:22px;bottom:30px;width:84px;height:84px;border-radius:50%;border:0;background:var(--crust);color:var(--ink);font-weight:700;display:none}
+@media (pointer:coarse){
+ .touch-only{display:list-item}.mouse-only{display:none}
+ #joy{display:block}
+ #act:not([hidden]){display:block}
+ #prompt{bottom:170px}
+}
+@media (max-width:700px){
+ #rank{width:auto;left:10px;top:10px;padding:8px 12px}
+ #rank .pg b{font-size:32px}
+ #pips{width:150px}
+ #quest{left:10px;right:auto;top:auto;bottom:auto;top:118px;width:min(300px,calc(100vw - 20px));padding:8px 12px}
+ #quest .hint{display:none}
+ #toast{top:auto;bottom:220px;max-width:88vw}
+}
+@media (prefers-reduced-motion:reduce){#rank.pulse{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Игровой мир"></canvas>
+
+<div id="rank" class="panel">
+ <div class="site">Пекарня у Мельницы · место в выдаче</div>
+ <div class="pg"><span>стр.</span><b id="pg">10</b><span id="pos">позиция 97</span></div>
+ <div id="pips"></div>
+ <div class="tr">Доверие поисковика: <b id="trust">100</b></div>
+ <div class="tr" id="loadRow" hidden>Загрузка сайта: <b id="load">9,8 с</b></div>
+</div>
+
+<div id="quest" class="panel">
+ <h2>Задание</h2>
+ <p id="qtext">Поговорите со Старейшиной Индексом</p>
+ <div class="hint">WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика</div>
+</div>
+
+<button id="prompt" class="panel" hidden></button>
+<div id="toast" class="panel" hidden></div>
+
+<div id="dlg" class="panel" hidden>
+ <div id="dname"></div>
+ <div id="dtext"></div>
+ <div id="dch"></div>
+ <button id="dnext">Далее ▸</button>
+</div>
+
+<div id="joy"><div id="knob"></div></div>
+<button id="act" hidden>Говорить</button>
+
+<div id="start" class="ov">
+ <div class="card panel">
+  <div class="kick">Три главы · Лес Ключевых Слов, Шахты Ссылок и Башня Скорости</div>
+  <h1>Хранитель Выдачи</h1>
+  <p>В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок и разгоните сайт в Башне Скорости.</p>
+  <ul class="keys">
+   <li class="mouse-only"><kbd>WASD</kbd> или стрелки — идти</li>
+   <li class="mouse-only"><kbd>Shift</kbd> — бежать</li>
+   <li class="mouse-only">Тяните мышью — вращать камеру</li>
+   <li class="mouse-only"><kbd>E</kbd> или пробел — говорить, брать</li>
+   <li class="touch-only">Джойстик слева — идти</li>
+   <li class="touch-only">Проведите пальцем — камера</li>
+   <li class="touch-only">Оранжевая кнопка — говорить</li>
+  </ul>
+  <p id="loadMsg">Загружаем мир…</p>
+  <div class="btns"><button id="bStart" disabled>Начать</button><button id="bReset" class="ghost" hidden>Начать заново</button><button id="bHQ" class="ghost">Графика: высокая</button></div>
+ </div>
+</div>
+
+<div id="end" class="ov" hidden>
+ <div class="card panel">
+  <div class="kick" id="endKick">Глава 1 пройдена</div>
+  <h1 id="endH">Снова на первой странице</h1>
+  <div id="endBody"></div>
+  <div class="btns" style="margin-top:14px"><button id="bGo">Гулять дальше</button></div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+if (!window.THREE) {
+  $('loadMsg').textContent = 'Не удалось загрузить 3D-движок. Проверьте соединение и обновите страницу.';
+} else {
+
+/* ---------- состояние ---------- */
+const DEF = {fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[]};
+let s = JSON.parse(JSON.stringify(DEF));
+let playing = false, dlg = null, near = null, yaw = 0, pitch = 0.42, dist = 8, faceT = Math.PI, walkT = 0, lastPage = 1097;
+const K = {}, joy = {x:0, y:0};
+
+/* ---------- звук ---------- */
+let AC = null;
+function beep(f, d = .12, type = 'sine', v = .07, f2) {
+  if (!AC) return;
+  try {
+    const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, n);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + d);
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+    o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + .02);
+  } catch (e) {}
+}
+
+/* ---------- сцена ---------- */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const wind = {value:0};
+function sway(mat, k, base) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uWind = wind;
+    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float hh = max(0.0, position.y - ${base.toFixed(2)});
+      #ifdef USE_INSTANCING
+      vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+      #else
+      vec3 ip = vec3(0.0);
+      #endif
+      transformed.x += sin(uWind * 1.8 + ip.x * .35 + ip.z * .2) * hh * ${k.toFixed(3)};
+      transformed.z += cos(uWind * 1.4 + ip.x * .2 + ip.z * .3) * hh * ${(k * .6).toFixed(3)};`);
+  };
+  return mat;
+}
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const SKY = 0xbfe6ff;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 70, 230);
+const camera = new THREE.PerspectiveCamera(60, 1, .1, 600);
+const hemi = new THREE.HemisphereLight(0xe8f6ff, 0x4a6a2a, .62); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d0, .85);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-45, right:45, top:45, bottom:-45, far:160});
+sun.shadow.bias = -.0008;
+scene.add(sun, sun.target);
+
+let HQ = !matchMedia('(pointer:coarse)').matches;
+try { const v = localStorage.getItem('hranitel-hq'); if (v !== null) HQ = v === '1'; } catch (e) {}
+let composer = null, bloom = null;
+function makeComposer() {
+  if (!THREE.EffectComposer || !THREE.UnrealBloomPass || !THREE.RenderPass) return null;
+  try {
+    const pr = renderer.getPixelRatio(), w = innerWidth * pr, h = innerHeight * pr, o = {type:THREE.HalfFloatType, format:THREE.RGBAFormat};
+    const rt = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget ? new THREE.WebGLMultisampleRenderTarget(w, h, o) : new THREE.WebGLRenderTarget(w, h, o);
+    const c = new THREE.EffectComposer(renderer, rt);
+    c.addPass(new THREE.RenderPass(scene, camera));
+    bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .7, .45, 1.4);
+    c.addPass(bloom);
+    return c;
+  } catch (e) { return null; }
+}
+const skyMat = new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false,
+  uniforms:{top:{value:new THREE.Color(0x2f7fd8)}, hor:{value:new THREE.Color(SKY)}, sd:{value:new THREE.Vector3(30, 50, 20).normalize()}},
+  vertexShader:'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader:'uniform vec3 top; uniform vec3 hor; uniform vec3 sd; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, top, pow(h, 0.55)); float s = max(dot(vP, sd), 0.0); c += vec3(1.0, 0.92, 0.75) * (pow(s, 900.0) * 4.0 + pow(s, 14.0) * 0.22); gl_FragColor = vec4(c, 1.0); }'});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), skyMat); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const MC = {};
+function M(c, o) {
+  const k = c + JSON.stringify(o || {});
+  return MC[k] || (MC[k] = new THREE.MeshStandardMaterial(Object.assign({color:c, flatShading:true, roughness:.9}, o)));
+}
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const lerpA = (a, b, k) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * k; };
+
+/* ---------- рельеф ---------- */
+const RZ = -18;
+function segD(x, z, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * k, z - az - dz * k); }
+function isPath(x, z) {
+  const dr = Math.abs(z - RZ);
+  return (Math.abs(x) < 1.7 && z > -62 && z < 12 && dr > 6) || (Math.abs(z - 5) < 1.5 && x > 0 && x < 44) || Math.hypot(x, z - 8) < 6 || segD(x, z, -6, 6, -68, -25) < 1.5;
+}
+function H(x, z) {
+  let y = Math.sin(x * .05) * 1.2 + Math.cos(z * .07) + Math.sin((x + z) * .11) * .5;
+  const d = Math.hypot(x, z);
+  if (d > 62) y += ((d - 62) ** 1.5) * .12;
+  const dv = Math.hypot(x, z - 10), kv = smooth(10, 22, dv);
+  y = y * kv + .2 * (1 - kv);
+  const dr = Math.abs(z - RZ);
+  y = -2.2 + (y + 2.2) * smooth(3, 7, dr);
+  return y;
+}
+const AZ = 494, TZ = -400;
+function ground(x, z) {
+  if (z > 300 || z < -300) return 0;
+  let y = H(x, z);
+  if (s.step >= 2 && Math.abs(x) < 2.4 && z > -26 && z < -10) y = Math.max(y, .5);
+  return y;
+}
+{
+  const g = new THREE.PlaneGeometry(280, 280, 140, 140);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, cols = [];
+  const C = n => new THREE.Color(n);
+  const cG = C(0x7ccb52), cG2 = C(0x5bb043), cF = C(0x3a8a3f), cS = C(0xe6d596), cP = C(0xd2ad72), cR = C(0x8f8e98), cW = C(0xf4f6fb);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = H(x, z);
+    p.setY(i, y);
+    const c = cG.clone().lerp(cG2, (Math.sin(x * .3) * Math.cos(z * .27) + 1) * .3);
+    c.lerp(cF, smooth(-24, -34, z) * .85);
+    const dr = Math.abs(z - RZ);
+    c.lerp(cS, 1 - smooth(4.5, 8, dr));
+    const onPath = isPath(x, z);
+    if (onPath) c.lerp(cP, .85);
+    if (y > 5) c.lerp(cR, smooth(5, 12, y));
+    if (y > 22) c.lerp(cW, smooth(22, 28, y));
+    cols.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.computeVertexNormals();
+  const t = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors:true, flatShading:true, roughness:1}));
+  t.receiveShadow = true; scene.add(t);
+}
+const waterGeo = new THREE.PlaneGeometry(280, 13, 70, 4);
+waterGeo.rotateX(-Math.PI / 2);
+const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({color:0x3aa6e8, transparent:true, opacity:.85, roughness:.25, metalness:.1, flatShading:true}));
+water.position.set(0, -.9, RZ); water.receiveShadow = true; scene.add(water);
+const wBase = Float32Array.from(waterGeo.attributes.position.array);
+
+/* ---------- столкновения ---------- */
+const cols = [];
+function blocked(x, z) {
+  if (z < -300) {
+    if (Math.hypot(x, z - TZ) > 17.3) return true;
+  } else if (z > 300) {
+    const arena = Math.hypot(x, z - AZ) < 21.5;
+    const hall = z > 401.5 && z < 470 && Math.abs(x) < 11;
+    const door = z >= 469 && z <= 474 && Math.abs(x) < 3.6 && s.step >= 10;
+    if (!(hall || arena || door)) return true;
+  } else {
+    if (Math.hypot(x, z) > 82) return true;
+    if (Math.abs(z - RZ) < 5.5 && !(s.step >= 2 && Math.abs(x) < 2)) return true;
+  }
+  for (const c of cols) if (Math.abs(c.x - x) < c.r + .5 && Math.hypot(c.x - x, c.z - z) < c.r + .45) return true;
+  return false;
+}
+
+/* ---------- надписи ---------- */
+function rr(x, a, b, w, h, r) {
+  x.beginPath(); x.moveTo(a + r, b); x.lineTo(a + w - r, b); x.quadraticCurveTo(a + w, b, a + w, b + r);
+  x.lineTo(a + w, b + h - r); x.quadraticCurveTo(a + w, b + h, a + w - r, b + h); x.lineTo(a + r, b + h);
+  x.quadraticCurveTo(a, b + h, a, b + h - r); x.lineTo(a, b + r); x.quadraticCurveTo(a, b, a + r, b); x.closePath();
+}
+function label(text, o = {}) {
+  const h = o.h || .55, fs = 48, pad = 24, cv = document.createElement('canvas'), x = cv.getContext('2d');
+  const font = `${o.w || 600} ${fs}px Rubik, sans-serif`;
+  x.font = font;
+  const w = Math.ceil(x.measureText(text).width) + pad * 2, hh = Math.round(fs * 1.5);
+  cv.width = w; cv.height = hh;
+  x.font = font; x.fillStyle = o.bg || 'rgba(29,26,43,.86)'; rr(x, 0, 0, w, hh, hh / 2); x.fill();
+  x.fillStyle = o.fg || '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, hh / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, fog:false}));
+  sp.scale.set(h * w / hh, h, 1); sp.renderOrder = 10;
+  return sp;
+}
+
+/* ---------- деревья, камни, цветы ---------- */
+const crystalsData = [
+  {w:'свежий хлеб', x:-14, z:-33, good:1, n:'Главный запрос пекарни. Его ищут тысячи людей каждый месяц: это высокочастотный запрос.'},
+  {w:'пекарня рядом', x:12, z:-40, good:1, n:'Локальный запрос. Его вводят с телефона, когда хотят зайти прямо сейчас.'},
+  {w:'торт на заказ', x:-6, z:-52, good:1, n:'Коммерческий запрос: человек уже готов заплатить. Такие слова особенно ценны.'},
+  {w:'хлеб на закваске', x:19, z:-30, good:1, n:'Низкочастотный, зато точный запрос. Конкурентов меньше, пробиться в топ легче.'},
+  {w:'круассаны к завтраку', x:-21, z:-48, good:1, n:'«Длинный хвост»: таких редких запросов тысячи, и вместе они приводят много людей.'},
+  {w:'купить багет', x:7, z:-62, good:1, n:'Запрос с явным намерением купить. Под него нужна страница с ценой и кнопкой заказа.'},
+  {w:'хлеб хлеб купить хлеб дёшево хлеб', x:-10, z:-42, good:0, n:'Это переспам. Если повторять одно слово снова и снова, поисковик понижает страницу, а люди уходят.'},
+  {w:'скачать фильм бесплатно', x:15, z:-52, good:0, n:'Запрос популярный, но не про нас. Человек уйдёт через секунду, и поисковик поймёт, что страница ему не ответила.'},
+  {w:'лучшая пекарня №1 во вселенной', x:25, z:-44, good:0, n:'Так никто не ищет. Пустое хвастовство не приводит людей: важны запросы, которые реально вводят.'},
+  {w:'казино бонус', x:-27, z:-37, good:0, n:'Чужая и спамная тема. Такие слова подрывают доверие поисковика ко всему сайту.'}
+];
+{
+  const trunkG = new THREE.CylinderGeometry(.22, .34, 1.6, 6); trunkG.translate(0, .8, 0);
+  const c1G = new THREE.ConeGeometry(1.6, 2.8, 7); c1G.translate(0, 2.6, 0);
+  const c2G = new THREE.ConeGeometry(1.1, 2.2, 7); c2G.translate(0, 3.9, 0);
+  const pts = [];
+  const ok = (x, z) => {
+    if (Math.abs(z - RZ) < 8.5) return false;
+    if (Math.hypot(x, z - 12) < 24) return false;
+    if (Math.abs(x) < 4 && z < 14 && z > -66) return false;
+    if (Math.hypot(x, z + 36) < 8) return false;
+    if (Math.abs(z - 5) < 4 && x > 0 && x < 50) return false;
+    if (segD(x, z, -6, 6, -68, -25) < 3.5 || Math.hypot(x + 74, z + 26) < 9) return false;
+    if (Math.hypot(x - 44, z - 4) < 9) return false;
+    for (const c of crystalsData) if (Math.hypot(x - c.x, z - c.z) < 3.4) return false;
+    for (const q of pts) if (Math.hypot(q.x - x, q.z - z) < 2.6) return false;
+    return Math.hypot(x, z) < 104;
+  };
+  for (let i = 0; i < 4000 && pts.length < 460; i++) {
+    const x = (rnd() * 2 - 1) * 104, z = (rnd() * 2 - 1) * 104;
+    if (z > -24 && rnd() > .22) continue;
+    if (ok(x, z)) pts.push({x, z, s:.8 + rnd() * .8});
+  }
+  const n = pts.length;
+  const tr = new THREE.InstancedMesh(trunkG, M(0x7a5236), n);
+  const fol = sway(new THREE.MeshStandardMaterial({color:0xffffff, flatShading:true, roughness:.9}), .05, 1.6);
+  const a = new THREE.InstancedMesh(c1G, fol, n);
+  const b = new THREE.InstancedMesh(c2G, fol, n);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const greens = [0x2f8a45, 0x3d9a4a, 0x2a7a3e, 0x4caf50, 0x367f3a];
+  pts.forEach((p, i) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * 6.28);
+    m4.compose(v.set(p.x, H(p.x, p.z) - .1, p.z), q, sc.set(p.s, p.s, p.s));
+    tr.setMatrixAt(i, m4); a.setMatrixAt(i, m4); b.setMatrixAt(i, m4);
+    col.setHex(greens[i % greens.length]); a.setColorAt(i, col); col.offsetHSL(0, 0, .05); b.setColorAt(i, col);
+    if (Math.hypot(p.x, p.z) < 84) cols.push({x:p.x, z:p.z, r:.55 * p.s});
+  });
+  for (const m of [tr, a, b]) { m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+
+  const rockG = new THREE.DodecahedronGeometry(1, 0);
+  const rocks = new THREE.InstancedMesh(rockG, M(0x9a98a3), 70);
+  for (let i = 0; i < 70; i++) {
+    let x, z, t = 0;
+    do { x = (rnd() * 2 - 1) * 90; z = (rnd() * 2 - 1) * 90; t++; } while (t < 50 && (!ok(x, z) || Math.hypot(x, z) > 90));
+    const sz = .4 + rnd() * 1.1;
+    q.setFromEuler(new THREE.Euler(rnd(), rnd() * 6, rnd()));
+    m4.compose(v.set(x, H(x, z), z), q, sc.set(sz, sz * .7, sz));
+    rocks.setMatrixAt(i, m4);
+    if (sz > .9 && Math.hypot(x, z) < 84) cols.push({x, z, r:sz * .8});
+  }
+  rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks);
+
+  const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.09, 0), M(0xffffff, {emissive:0x222222}), 220);
+  const fc = [0xff5e7e, 0xffd23f, 0xffffff, 0xb57cff, 0xff8c42];
+  for (let i = 0; i < 220; i++) {
+    const ang = rnd() * 6.28, r = 7 + rnd() * 20, x = Math.cos(ang) * r, z = 12 + Math.sin(ang) * r;
+    m4.compose(v.set(x, H(x, z) + .12, z), q.identity(), sc.set(1, 1, 1));
+    fl.setMatrixAt(i, m4); fl.setColorAt(i, col.setHex(fc[i % 5]));
+  }
+  scene.add(fl);
+}
+
+/* ---------- облака ---------- */
+const clouds = [];
+for (let i = 0; i < 14; i++) {
+  const g = new THREE.Group();
+  const k = 3 + Math.floor(rnd() * 3);
+  for (let j = 0; j < k; j++) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(3 + rnd() * 3, 1), M(0xffffff, {emissive:0x777777}));
+    m.position.set(j * 4 - k * 2, rnd() * 2, rnd() * 3); m.scale.y = .6; g.add(m);
+  }
+  g.position.set((rnd() * 2 - 1) * 200, 45 + rnd() * 20, (rnd() * 2 - 1) * 200);
+  scene.add(g); clouds.push(g);
+}
+
+/* ---------- деревня ---------- */
+function house(x, z, rot, wall, roof) {
+  const g = new THREE.Group(); g.position.set(x, H(x, z), z); g.rotation.y = rot; scene.add(g);
+  mesh(new THREE.BoxGeometry(4.4, 3, 4.4), M(wall), 0, 1.5, 0, g);
+  const r = mesh(new THREE.ConeGeometry(3.7, 2.4, 4), M(roof), 0, 4.2, 0, g); r.rotation.y = Math.PI / 4;
+  mesh(new THREE.BoxGeometry(1.1, 1.8, .15), M(0x6b4226), 0, .9, 2.22, g);
+  mesh(new THREE.BoxGeometry(.9, .8, .12), M(0xffe9a8, {emissive:0x806020}), 1.3, 1.9, 2.22, g);
+  mesh(new THREE.BoxGeometry(.9, .8, .12), M(0xffe9a8, {emissive:0x806020}), -1.3, 1.9, 2.22, g);
+  mesh(new THREE.BoxGeometry(.5, 1.4, .5), M(0x8e8b8b), 1.2, 4.8, -.8, g);
+  cols.push({x, z, r:3.1});
+}
+house(-14, 4, Math.PI / 2.4, 0xfff1dc, 0xd9534f);
+house(13, 3, -Math.PI / 2.2, 0xffe7c2, 0x5b7fd6);
+house(-9, 24, Math.PI * .85, 0xfdf6e8, 0xe38b2c);
+house(10, 22, -Math.PI * .85, 0xffeed6, 0xc0464b);
+house(17, 13, -Math.PI / 2, 0xfff3e0, 0x7a5cc2);
+house(-18, 14, Math.PI / 2, 0xffe2bd, 0x3f9b8f);
+
+// мельница
+const mill = new THREE.Group(); mill.position.set(0, H(0, 26), 26); mill.rotation.y = Math.PI; scene.add(mill);
+mesh(new THREE.CylinderGeometry(1.7, 2.7, 8, 8), M(0xfff4e2), 0, 4, 0, mill);
+mesh(new THREE.ConeGeometry(2.4, 2.6, 8), M(0xc94a3d), 0, 9.3, 0, mill);
+mesh(new THREE.BoxGeometry(1.2, 2, .2), M(0x6b4226), 0, 1, 2.45, mill);
+const blades = new THREE.Group(); blades.position.set(0, 7.6, 2.2); mill.add(blades);
+mesh(new THREE.CylinderGeometry(.35, .35, .6, 8), M(0x5a3b22), 0, 0, 0, blades).rotation.x = Math.PI / 2;
+for (let k = 0; k < 4; k++) {
+  const arm = new THREE.Group(); arm.rotation.z = k * Math.PI / 2; blades.add(arm);
+  mesh(new THREE.BoxGeometry(.18, 5.4, .12), M(0x6b4226), 0, 2.9, .3, arm);
+  mesh(new THREE.BoxGeometry(1.3, 4, .06), M(0xfbf0dc), .72, 3.3, .34, arm);
+}
+cols.push({x:0, z:26, r:3});
+const millSign = label('Пекарня у Мельницы', {h:.9, bg:'rgba(255,140,66,.95)', fg:'#1d1a2b', w:700});
+millSign.position.set(0, H(0, 26) + 12, 26); scene.add(millSign);
+
+// колодец и прилавок
+{
+  const g = new THREE.Group(); g.position.set(4.5, H(4.5, 9), 9); scene.add(g);
+  mesh(new THREE.CylinderGeometry(1.1, 1.2, 1, 10), M(0xa7a3a0), 0, .5, 0, g);
+  mesh(new THREE.CylinderGeometry(.9, .9, .1, 10), M(0x2f7fc0), 0, .95, 0, g);
+  mesh(new THREE.BoxGeometry(.15, 2, .15), M(0x6b4226), .95, 1.5, 0, g);
+  mesh(new THREE.BoxGeometry(.15, 2, .15), M(0x6b4226), -.95, 1.5, 0, g);
+  const rf = mesh(new THREE.ConeGeometry(1.6, 1, 4), M(0xd9534f), 0, 2.9, 0, g); rf.rotation.y = Math.PI / 4;
+  cols.push({x:4.5, z:9, r:1.3});
+  const st = new THREE.Group(); st.position.set(-5, H(-5, 8), 8); st.rotation.y = .4; scene.add(st);
+  mesh(new THREE.BoxGeometry(3, 1, 1.4), M(0x9a6a3e), 0, .5, 0, st);
+  for (let i = 0; i < 4; i++) {
+    const l = mesh(new THREE.SphereGeometry(.28, 8, 6), M(0xd99a4e), -1 + i * .66, 1.12, 0, st); l.scale.set(1.6, .8, 1);
+  }
+  mesh(new THREE.BoxGeometry(.12, 2.4, .12), M(0x6b4226), -1.4, 1.2, -.6, st);
+  mesh(new THREE.BoxGeometry(.12, 2.4, .12), M(0x6b4226), 1.4, 1.2, -.6, st);
+  mesh(new THREE.BoxGeometry(3.4, .1, 1.8), M(0xff8c42), 0, 2.45, 0, st).rotation.x = .2;
+  cols.push({x:-5, z:8, r:1.7});
+}
+
+/* ---------- мост ---------- */
+const bridge = {planks:[], debris:[], anim:-1};
+{
+  const g = new THREE.Group(); scene.add(g);
+  const N = 16;
+  for (let i = 0; i < N; i++) {
+    const z = -25 + i * (14 / (N - 1));
+    const p = mesh(new THREE.BoxGeometry(4.6, .25, .8), M(i % 2 ? 0x9a6a3e : 0x8a5c33), 0, .38, z, g);
+    p.userData.end = i < 2 || i > N - 3; bridge.planks.push(p);
+  }
+  for (const x of [-2.5, 2.5]) for (const z of [-25.5, -10.5, -18]) {
+    mesh(new THREE.CylinderGeometry(.22, .25, 3.4, 6), M(0x6b4226), x, -.6, z, g);
+    cols.push({x, z, r:.3});
+  }
+  for (const x of [-2.5, 2.5]) {
+    const r = mesh(new THREE.BoxGeometry(.14, .14, 15), M(0x6b4226), x, 1.2, -18, g);
+    r.userData.end = false; bridge.planks.push(r);
+  }
+  for (let i = 0; i < 3; i++) {
+    const d = mesh(new THREE.BoxGeometry(4.2, .25, .8), M(0x8a5c33), -4 + i * 4, -.85, -16.5 - i * 1.6, g);
+    d.rotation.set(.1, .5 + i, .15); bridge.debris.push(d);
+  }
+}
+let bridgeSign = null;
+function setSign(ok) {
+  if (bridgeSign) scene.remove(bridgeSign);
+  bridgeSign = ok
+    ? label('/hleb → 301 → /bread', {h:.75, bg:'rgba(46,160,120,.95)', w:700})
+    : label('/hleb · 404 Not Found', {h:.75, bg:'rgba(214,58,58,.95)', w:700});
+  bridgeSign.position.set(0, 3.4, -10.5); scene.add(bridgeSign);
+}
+function setBridge(built, animate) {
+  bridge.debris.forEach(d => d.visible = !built);
+  bridge.anim = built && animate ? clock.elapsedTime : -1;
+  bridge.planks.forEach(p => { p.visible = built || p.userData.end; p.scale.set(1, 1, 1); });
+  if (built && animate) bridge.planks.forEach(p => { if (!p.userData.end) p.scale.set(.001, .001, .001); });
+  setSign(built);
+}
+
+/* ---------- персонажи ---------- */
+function person(o) {
+  const g = new THREE.Group(), rig = new THREE.Group(); g.add(rig);
+  const legG = new THREE.CylinderGeometry(.16, .14, .72, 10); legG.translate(0, -.36, 0);
+  const legL = mesh(legG, M(o.legs || 0x3b3350), -.2, .72, 0, rig);
+  const legR = mesh(legG, M(o.legs || 0x3b3350), .2, .72, 0, rig);
+  mesh(new THREE.CylinderGeometry(.42, .58, 1.2, 14), M(o.body), 0, 1.3, 0, rig);
+  mesh(new THREE.CylinderGeometry(.53, .56, .14, 14), M(0x5a3b22), 0, .95, 0, rig);
+  mesh(new THREE.BoxGeometry(.2, .16, .06), M(0xffcf4a, {metalness:.6, roughness:.3}), 0, .95, .55, rig);
+  for (const lg of [legL, legR]) mesh(new THREE.BoxGeometry(.26, .16, .4), M(0x3a2a1e), 0, -.66, .07, lg);
+  const armG = new THREE.CylinderGeometry(.12, .1, .8, 6); armG.translate(0, -.4, 0);
+  const armL = mesh(armG, M(o.body), -.55, 1.82, 0, rig); armL.rotation.z = -.15;
+  const armR = mesh(armG, M(o.body), .55, 1.82, 0, rig); armR.rotation.z = .15;
+  for (const ar of [armL, armR]) mesh(new THREE.SphereGeometry(.13, 10, 8), M(o.skin || 0xf3c9a2, {flatShading:false}), 0, -.84, 0, ar);
+  mesh(new THREE.SphereGeometry(.42, 20, 16), M(o.skin || 0xf3c9a2, {flatShading:false}), 0, 2.25, 0, rig);
+  for (const x of [-.15, .15]) {
+    mesh(new THREE.SphereGeometry(.085, 10, 8), M(0xffffff, {flatShading:false}), x, 2.3, .34, rig);
+    mesh(new THREE.SphereGeometry(.048, 8, 6), M(0x1d1a2b, {flatShading:false}), x, 2.3, .41, rig);
+    mesh(new THREE.SphereGeometry(.07, 8, 6), M(0xff9a8a, {flatShading:false}), x * 1.7, 2.14, .32, rig).scale.z = .4;
+  }
+  if (o.hat === 'wizard') {
+    mesh(new THREE.CylinderGeometry(.7, .7, .06, 12), M(o.hatC), 0, 2.55, 0, rig);
+    mesh(new THREE.ConeGeometry(.45, 1.3, 10), M(o.hatC), 0, 3.2, 0, rig).rotation.z = .12;
+  } else if (o.hat === 'helmet') {
+    mesh(new THREE.SphereGeometry(.47, 12, 8, 0, 6.29, 0, 1.6), M(o.hatC), 0, 2.33, 0, rig);
+  } else if (o.hat === 'leaf') {
+    for (let i = 0; i < 6; i++) {
+      const l = mesh(new THREE.ConeGeometry(.14, .5, 4), M(o.hatC), Math.cos(i) * .32, 2.65, Math.sin(i) * .32, rig);
+      l.rotation.set(Math.sin(i) * .5, 0, -Math.cos(i) * .5);
+    }
+  } else if (o.hat === 'hair') {
+    mesh(new THREE.SphereGeometry(.46, 16, 10, 0, 6.29, 0, 1.35), M(o.hatC), 0, 2.3, -.04, rig);
+    for (let i = 0; i < 4; i++) { const c = mesh(new THREE.ConeGeometry(.12, .4, 5), M(o.hatC), -.21 + i * .14, 2.62, .28, rig); c.rotation.x = 1.1; }
+  } else if (o.hat === 'hood') {
+    mesh(new THREE.SphereGeometry(.47, 12, 8, 0, 6.29, 0, 1.4), M(o.hatC), 0, 2.3, -.05, rig);
+  }
+  if (o.beard) { const b = mesh(new THREE.ConeGeometry(.3, .8, 7), M(0xf4f4f4), 0, 1.75, .3, rig); b.rotation.x = Math.PI; }
+  let cape = null;
+  if (o.cape) { const cg = new THREE.BoxGeometry(.95, 1.35, .06); cg.translate(0, -.675, 0); cape = mesh(cg, M(o.cape), 0, 1.92, -.5, rig); cape.rotation.x = .12; }
+  if (o.scarf) {
+    const sc = mesh(new THREE.TorusGeometry(.36, .11, 8, 18), M(o.scarf), 0, 1.93, 0, rig); sc.rotation.x = Math.PI / 2;
+    mesh(new THREE.BoxGeometry(.2, .5, .08), M(o.scarf), .2, 1.65, .4, rig).rotation.z = .2;
+  }
+  if (o.staff) mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 6), M(0x6b4226), .75, 1.3, .2, rig);
+  return {g, rig, legL, legR, armL, armR, cape};
+}
+const P = person({body:0x3768d8, hat:'hair', hatC:0x5a3a22, cape:0xff8c42, scarf:0xff8c42, legs:0x2b2540});
+const player = P.g; scene.add(player);
+
+function spider() {
+  const g = new THREE.Group(), legs = [];
+  const metal = M(0xa7b1c2, {metalness:.5, roughness:.45});
+  const b = mesh(new THREE.SphereGeometry(.7, 10, 8), metal, 0, .95, -.2, g); b.scale.set(1, .7, 1.2);
+  mesh(new THREE.SphereGeometry(.42, 10, 8), metal, 0, 1.05, .65, g);
+  mesh(new THREE.SphereGeometry(.17, 8, 6), M(0x5fd3ff, {emissive:0x2aa8e0, emissiveIntensity:3}), 0, 1.12, 1.02, g);
+  mesh(new THREE.CylinderGeometry(.03, .03, .6, 4), metal, 0, 1.7, .5, g);
+  mesh(new THREE.SphereGeometry(.09, 6, 6), M(0xff8c42, {emissive:0xff6020}), 0, 2.02, .5, g);
+  for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) {
+    const pv = new THREE.Group(); pv.position.set(sd * .5, .95, -.6 + k * .4); g.add(pv);
+    const l = mesh(new THREE.CylinderGeometry(.05, .04, 1.4, 5), M(0x5d6677), sd * .55, -.35, 0, pv);
+    l.rotation.z = sd * 1.0; legs.push(pv);
+  }
+  return {g, legs};
+}
+
+const npcs = {};
+function npc(id, name, look, x, z, rot = 0) {
+  const p = look === 'spider' ? spider() : person(look);
+  p.g.position.set(x, ground(x, z), z); p.g.rotation.y = rot; scene.add(p.g);
+  const nl = label(name, {h:.42}); nl.position.y = id === 'crawler' ? 2.6 : 3.6; p.g.add(nl);
+  const mk = label('!', {h:.8, bg:'#ff8c42', fg:'#1d1a2b', w:700}); mk.position.y = id === 'crawler' ? 3.4 : 4.4; p.g.add(mk);
+  p.mark = mk; p.lab = nl; p.name = name; p.home = rot; npcs[id] = p;
+  cols.push(p.col = {x, z, r:.7});
+  return p;
+}
+npc('elder', 'Старейшина Индекс', {body:0x7b4fb8, hat:'wizard', hatC:0x5a3596, beard:1, staff:1}, 0, 5, 0);
+npc('redirect', 'Мостовик Редирект', {body:0xb5651d, hat:'helmet', hatC:0xffcc33, legs:0x4a3a2a}, 4.5, -9, -.6);
+npc('crawler', 'Кроули, робот-краулер', 'spider', -4.5, -9.5, .5);
+npc('sem', 'Травница Семантика', {body:0x2e9e6a, hat:'leaf', hatC:0x8fd14f, legs:0x2a4a3a}, 0, -36, 0);
+
+// Камень Сниппета
+const rune = new THREE.Group(); rune.position.set(-10, H(-10, 14), 14); rune.rotation.y = .9; scene.add(rune);
+mesh(new THREE.BoxGeometry(2.2, 3.2, .8), M(0x7d7a86), 0, 1.6, 0, rune);
+const runeFace = mesh(new THREE.BoxGeometry(1.7, 2.3, .1), M(0x3a2f6b, {emissive:0x1a1440}), 0, 1.7, .42, rune);
+for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(1.2 - (i % 2) * .4, .12, .05), M(0x8fe3ff, {emissive:0x46b6e0, emissiveIntensity:2.5}), 0, 2.4 - i * .4, .48, rune);
+{ const l = label('Камень Сниппета', {h:.45}); l.position.y = 4.1; rune.add(l); }
+const runeMark = label('!', {h:.8, bg:'#ff8c42', fg:'#1d1a2b', w:700}); runeMark.position.y = 4.9; rune.add(runeMark);
+cols.push({x:-10, z:14, r:1.4});
+
+// Врата Шахт Ссылок
+const gate = new THREE.Group(); gate.position.set(46, H(46, 5), 5); gate.rotation.y = -Math.PI / 2; scene.add(gate);
+mesh(new THREE.BoxGeometry(1.6, 5, 1.6), M(0x6f6a75), -2.6, 2.5, 0, gate);
+mesh(new THREE.BoxGeometry(1.6, 5, 1.6), M(0x6f6a75), 2.6, 2.5, 0, gate);
+mesh(new THREE.BoxGeometry(7, 1.4, 1.8), M(0x5d5863), 0, 5.4, 0, gate);
+mesh(new THREE.BoxGeometry(3.6, 4.4, .3), M(0x15121e), 0, 2.2, -.2, gate);
+const gatePlanks = [];
+for (let i = 0; i < 3; i++) { const p = mesh(new THREE.BoxGeometry(4.4, .35, .15), M(0x9a6a3e), 0, 1 + i * 1.2, .4, gate); p.rotation.z = (i - 1) * .18; gatePlanks.push(p); }
+{ const l = label('Шахты Ссылок', {h:.7, bg:'rgba(29,26,43,.9)', fg:'#ffd9a8'}); l.position.y = 7.2; gate.add(l); }
+cols.push({x:46, z:3, r:1.2}, {x:46, z:7.5, r:1.2}, {x:46, z:5, r:1.6});
+
+// Башня Скорости
+{
+  const x = -74, z = -26, g = new THREE.Group(); g.position.set(x, H(x, z) - 1, z); scene.add(g);
+  mesh(new THREE.CylinderGeometry(3, 4, 30, 10), M(0xe8e4ef), 0, 15, 0, g);
+  mesh(new THREE.ConeGeometry(4, 7, 10), M(0x3d7ad6), 0, 33.5, 0, g);
+  mesh(new THREE.TorusGeometry(3.4, .35, 6, 24), M(0x5fe1ff, {emissive:0x3ac0f0, emissiveIntensity:3}), 0, 26, 0, g).rotation.x = Math.PI / 2;
+  const l = label('Башня Скорости', {h:2.2}); l.position.y = 40; g.add(l);
+}
+
+// Спам-Дракон
+const dragon = new THREE.Group(); scene.add(dragon);
+{
+  const red = M(0xd0303a, {emissive:0x5a0a10}), dark = M(0x8c1820, {emissive:0x3a0508});
+  const b = mesh(new THREE.SphereGeometry(2, 10, 8), red, 0, 0, 0, dragon); b.scale.set(1, .8, 2.4);
+  mesh(new THREE.SphereGeometry(1.2, 8, 6), red, 0, 1, 5.4, dragon);
+  const tl = mesh(new THREE.ConeGeometry(.8, 6, 6), dark, 0, 0, -6.5, dragon); tl.rotation.x = -Math.PI / 2;
+  for (const sd of [-1, 1]) {
+    const w = new THREE.Group(); w.position.set(sd * 1.5, .8, .5); dragon.add(w);
+    const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.lineTo(sd * 9, 2.5); shp.lineTo(sd * 7.5, -2); shp.lineTo(sd * 4, -3.5); shp.lineTo(0, -2.5);
+    const wm = new THREE.Mesh(new THREE.ShapeGeometry(shp), new THREE.MeshStandardMaterial({color:0x8e161d, emissive:0x40080c, side:THREE.DoubleSide, flatShading:true}));
+    wm.rotation.x = -Math.PI / 2; w.add(wm); dragon.userData[sd] = w;
+  }
+  const l = label('Спам-Дракон', {h:3, bg:'rgba(196,38,46,.9)', w:700}); l.position.y = 6; dragon.add(l);
+  dragon.userData.lab = l; dragon.userData.ls = l.scale.clone();
+}
+
+// Кристаллы
+const crystalMat = M(0x8fe9ff, {emissive:0x1e93c0, emissiveIntensity:2.4, roughness:.3, metalness:.2});
+const crystalBad = M(0xff4d5e, {emissive:0xa0101d});
+const crystals = crystalsData.map((c, i) => {
+  const g = new THREE.Group(); g.position.set(c.x, H(c.x, c.z), c.z); scene.add(g);
+  mesh(new THREE.DodecahedronGeometry(.7, 0), M(0x8a8796), 0, .2, 0, g).scale.y = .5;
+  const gem = mesh(new THREE.OctahedronGeometry(.6, 0), crystalMat, 0, 1.4, 0, g); gem.scale.y = 1.7;
+  const l = label('«' + c.w + '»', {h:.5}); l.position.y = 2.9; g.add(l);
+  return Object.assign({}, c, {id:i, g, gem, lab:l, anim:-1});
+});
+
+// маяк цели
+const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 60, 16, 1, true),
+  new THREE.MeshBasicMaterial({color:0xffb05c, transparent:true, opacity:.28, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, fog:false}));
+scene.add(beacon);
+
+/* ---------- Глава 2: Шахты Ссылок ---------- */
+const V3 = THREE.Vector3;
+npc('anchor', 'Гном Анкор', {body:0x8a5a2b, hat:'helmet', hatC:0xffcc33, beard:1, legs:0x3a2a1a}, 40.5, 10.5, -Math.PI / 2);
+npcs.anchor.g.scale.setScalar(.82);
+const mine = new THREE.Group(); scene.add(mine);
+const rockM = M(0x4a4150), lavaM = M(0xff6a1a, {emissive:0xff4400, emissiveIntensity:2.5});
+{
+  const fl = mesh(new THREE.PlaneGeometry(70, 140), M(0x3b3441), 0, 0, 460, mine); fl.rotation.x = -Math.PI / 2;
+  for (const sd of [-1, 1]) mesh(new THREE.BoxGeometry(4, 14, 74), rockM, sd * 13, 7, 435, mine);
+  mesh(new THREE.BoxGeometry(30, 14, 4), rockM, 0, 7, 398.5, mine);
+  for (const sd of [-1, 1]) mesh(new THREE.BoxGeometry(9.4, 14, 3), rockM, sd * 8.3, 7, 471, mine);
+  mesh(new THREE.BoxGeometry(7.4, 6, 3), rockM, 0, 11, 471, mine);
+  const rg = new THREE.DodecahedronGeometry(1, 0), n = 70;
+  const rk = new THREE.InstancedMesh(rg, M(0x5a4e5e), n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3();
+  for (let i = 0; i < n; i++) {
+    const sd = i % 2 ? 1 : -1, z = 402 + rnd() * 66, k = .8 + rnd() * .9;
+    q.setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, 0));
+    m4.compose(new V3(sd * (11.6 + rnd() * .5), rnd() * 9, z), q, sc.set(k, k * 1.3, k));
+    rk.setMatrixAt(i, m4);
+  }
+  rk.castShadow = rk.receiveShadow = true; mine.add(rk);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(23.5, 23.5, 16, 40, 1, true, Math.PI + .2, Math.PI * 2 - .4), new THREE.MeshStandardMaterial({color:0x4a3a48, side:THREE.DoubleSide, flatShading:true, roughness:1}));
+  wall.position.set(0, 8, AZ); mine.add(wall);
+  for (const x of [-.7, .7]) mesh(new THREE.BoxGeometry(.15, .12, 66), M(0x9aa0aa, {metalness:.6, roughness:.4}), x, .14, 435, mine);
+  for (let z = 403; z < 468; z += 1.5) mesh(new THREE.BoxGeometry(2.2, .1, .4), M(0x5a3b22), 0, .05, z, mine);
+  for (const [x, z] of [[-6, 421], [7, 445]]) {
+    const c = new THREE.Group(); c.position.set(x, 0, z); mine.add(c);
+    mesh(new THREE.BoxGeometry(2, 1.2, 2.6), M(0x6d5a4a), 0, .9, 0, c);
+    for (let i = 0; i < 3; i++) mesh(new THREE.DodecahedronGeometry(.45, 0), M(0xffcf4a, {emissive:0x7a5000}), -.4 + i * .4, 1.6, -.5 + i * .5, c);
+    for (const a of [-.9, .9]) for (const b of [-.9, .9]) mesh(new THREE.CylinderGeometry(.3, .3, .2, 10), M(0x333333), a * 1.1, .3, b, c).rotation.z = Math.PI / 2;
+    cols.push({x, z, r:1.5});
+  }
+  [[-10, 410], [10, 428], [-10, 446], [10, 464]].forEach(([x, z]) => {
+    mesh(new THREE.CylinderGeometry(.1, .1, 3.2, 6), M(0x5a3b22), x, 1.6, z, mine);
+    mesh(new THREE.SphereGeometry(.28, 8, 6), M(0xffd27a, {emissive:0xffa030, emissiveIntensity:2.5}), x, 3.3, z, mine);
+    const pl = new THREE.PointLight(0xffb060, 1.3, 26, 1.6); pl.position.set(x * .8, 4, z); mine.add(pl);
+  });
+  const cl = new THREE.PointLight(0xff7a4a, 2.2, 50, 1.2); cl.position.set(0, 12, AZ - 6); mine.add(cl);
+  for (let i = 0; i < 9; i++) {
+    const a = rnd() * 6.28, r = 4 + rnd() * 15;
+    const lv = mesh(new THREE.BoxGeometry(.35, .05, 3 + rnd() * 4), lavaM, Math.cos(a) * r, .04, AZ + Math.sin(a) * r, mine); lv.rotation.y = rnd() * 3;
+  }
+}
+const exitG = new THREE.Group(); exitG.position.set(0, 0, 400.6); scene.add(exitG);
+mesh(new THREE.BoxGeometry(1, 5, 1), rockM, -2.6, 2.5, 0, exitG); mesh(new THREE.BoxGeometry(1, 5, 1), rockM, 2.6, 2.5, 0, exitG);
+mesh(new THREE.BoxGeometry(6.2, 1, 1), rockM, 0, 5.2, 0, exitG);
+mesh(new THREE.BoxGeometry(4.2, 4.6, .1), M(0x9fd8ff, {emissive:0x5aa8e0, emissiveIntensity:1.8}), 0, 2.3, -.3, exitG);
+{ const l = label('Выход наружу', {h:.5}); l.position.y = 6.3; exitG.add(l); }
+const doorG = new THREE.Group(); doorG.position.set(0, 0, 471); scene.add(doorG);
+for (const sd of [-1, 1]) {
+  mesh(new THREE.BoxGeometry(3.6, 8, .6), M(0x6a1f24), sd * 1.8, 4, 0, doorG);
+  for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(.18, 6, 4), M(0xffcf4a, {metalness:.6}), sd * 1.8, 1.5 + i * 2.5, -.35, doorG);
+}
+{ const l = label('Логово Спам-Дракона', {h:.6, bg:'rgba(196,38,46,.92)', w:700}); l.position.set(0, 9.2, -1.6); doorG.add(l); }
+
+const oreMat = M(0xffcf4a, {emissive:0x8a5a00, emissiveIntensity:2.2, metalness:.3, roughness:.4});
+const oresData = [
+  {w:'Городская газета «Вести района»', x:-8.6, z:412, good:1, n:'Авторитетный местный сайт. Ссылка из статьи о лучших пекарнях района весит очень много.'},
+  {w:'Сеть сайтов-однодневок (PBN)', x:8.6, z:416, good:0, n:'Сеть сайтов, созданных только ради ссылок. Поисковики ищут такие сети и наказывают тех, на кого они ссылаются.'},
+  {w:'Кулинарный блог с рецептами', x:8.6, z:426, good:1, n:'Тематический сайт: близкая тема делает ссылку особенно ценной.'},
+  {w:'Ферма ссылок: 10 000 сайтов за 500 ₽', x:-8.6, z:431, good:0, n:'Массовый прогон по тысячам мусорных сайтов. Такие ссылки не помогают, а тянут вниз.'},
+  {w:'Форум пекарей, живое обсуждение', x:-8.6, z:441, good:1, n:'Естественная ссылка: живые люди советуют вас друг другу.'},
+  {w:'Казино-дорвей со списком из 300 ссылок', x:8.6, z:437, good:0, n:'Нетематический спамный сайт. Соседство с ним бьёт по доверию к вам.'},
+  {w:'Сайт фермы, где мы берём муку', x:8.6, z:453, good:1, n:'Партнёрская тематическая ссылка. Честная и полезная.'},
+  {w:'Спам «купить хлеб» в чужих комментариях', x:-8.6, z:456, good:0, n:'Спам в чужих комментариях. Обычно такие ссылки закрыты nofollow и только портят репутацию.'},
+  {w:'Справочник «Хлеб области»', x:-8.6, z:465, good:1, n:'Региональный каталог помогает в локальном поиске, по запросам вроде «пекарня рядом».'}
+];
+const ores = oresData.map((o, i) => {
+  const g = new THREE.Group(); g.position.set(o.x, 0, o.z); scene.add(g);
+  mesh(new THREE.DodecahedronGeometry(1.1, 0), M(0x5e5363), 0, .5, 0, g).scale.y = .8;
+  const gem = mesh(new THREE.OctahedronGeometry(.55, 0), oreMat, 0, 1.6, 0, g); gem.scale.y = 1.5;
+  const l = label(o.w, {h:.42}); l.position.y = 2.9; g.add(l);
+  cols.push({x:o.x, z:o.z, r:.9});
+  return Object.assign({}, o, {id:i, g, gem, anim:-1});
+});
+const leversData = [
+  {w:'Главная → Торты на заказ', x:3.6, z:419, n:'Ссылки с главной на важные разделы показывают роботу, что для вас главное, и передают им вес.'},
+  {w:'Торты на заказ → Доставка', x:-3.6, z:435, n:'Связанные страницы ведут человека дальше: выбрал торт, сразу узнал о доставке. Люди дольше остаются на сайте.'},
+  {w:'Рецепт багета → Купить багет', x:3.6, z:459, n:'Полезная статья ведёт к покупке. Так информационный контент приносит продажи, а робот находит все страницы.'}
+];
+const levers = leversData.map((d, i) => {
+  const g = new THREE.Group(); g.position.set(d.x, 0, d.z); scene.add(g);
+  mesh(new THREE.BoxGeometry(1, .5, 1), M(0x6d5a4a), 0, .25, 0, g);
+  const h = new THREE.Group(); h.position.y = .5; g.add(h);
+  mesh(new THREE.CylinderGeometry(.07, .07, 1.4, 6), M(0x9aa0aa, {metalness:.5}), 0, .7, 0, h);
+  mesh(new THREE.SphereGeometry(.16, 8, 6), M(0xd9534f), 0, 1.4, 0, h);
+  const lamp = mesh(new THREE.SphereGeometry(.22, 8, 6), M(0x555555), 0, 2.4, 0, g);
+  const l = label(d.w, {h:.4}); l.position.y = 3.1; g.add(l);
+  cols.push({x:d.x, z:d.z, r:.7});
+  return Object.assign({}, d, {id:i, g, h, lamp});
+});
+function setLever(l, on) { l.h.rotation.z = on ? -.7 : .7; l.lamp.material = on ? M(0xff8c42, {emissive:0xff6a00, emissiveIntensity:3}) : M(0x555555); }
+const towersData = [
+  {w:'Ферма ссылок', n:'Тысячи ссылок с мусорных сайтов.'},
+  {w:'Сетка PBN', n:'Сеть сайтов-однодневок, сделанных ради ссылок.'},
+  {w:'Спам в комментариях', n:'Ссылки, разбросанные по чужим блогам.'},
+  {w:'Купленный прогон', n:'Ссылки, купленные пачкой за копейки.'}
+];
+const towers = towersData.map((d, i) => {
+  const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 13, z = AZ + Math.sin(a) * 13;
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  mesh(new THREE.CylinderGeometry(.9, 1.4, 7, 6), M(0x5a1a22), 0, 3.5, 0, g);
+  mesh(new THREE.ConeGeometry(1.1, 1.8, 6), M(0xc4262e), 0, 7.9, 0, g);
+  mesh(new THREE.SphereGeometry(.4, 8, 6), M(0xff3344, {emissive:0xcc1020, emissiveIntensity:3}), 0, 9, 0, g);
+  const l = label(d.w, {h:.5, bg:'rgba(196,38,46,.92)'}); l.position.y = 10.2; g.add(l);
+  cols.push({x, z, r:1.6});
+  const ch = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({color:0xff3344}));
+  ch.frustumCulled = false; scene.add(ch);
+  return Object.assign({}, d, {id:i, g, ch, anim:-1});
+});
+const orbs = [];
+for (let i = 0; i < 10; i++) {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), new THREE.MeshBasicMaterial({color:new THREE.Color(3, .5, .6)}));
+  const l = label('спам', {h:.32, bg:'rgba(196,38,46,.9)'}); l.position.y = .8; m.add(l);
+  m.visible = false; scene.add(m); orbs.push({m, v:new V3(), life:0});
+}
+let shotT = 2, defeatT = -1, wasMine = null;
+
+/* ---------- трава и частицы ---------- */
+const grass = (() => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-.05, 0, 0, .05, 0, 0, -.035, .25, 0, .035, .25, 0, 0, .55, 0], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute([.3, .55, .2, .3, .55, .2, .46, .76, .3, .46, .76, .3, .68, .9, .42], 3));
+  g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 0, 2, 1, 1, 2, 3, 2, 4, 3]);
+  const mat = sway(new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}), .5, 0);
+  const N = 11000, m = new THREE.InstancedMesh(g, mat, N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+  const big = cols.filter(c => c.r > .9);
+  let i = 0;
+  for (let k = 0; k < 20000 && i < N; k++) {
+    const cx = (rnd() * 2 - 1) * 72, cz = (rnd() * 2 - 1) * 72;
+    if (Math.hypot(cx, cz) > 74 || Math.abs(cz - RZ) < 7.5 || isPath(cx, cz)) continue;
+    if (big.some(c => Math.hypot(c.x - cx, c.z - cz) < c.r + .6)) continue;
+    const forest = cz < -26;
+    for (let j = 0; j < 6 && i < N; j++) {
+      const x = cx + (rnd() - .5) * 1.4, z = cz + (rnd() - .5) * 1.4, s2 = .7 + rnd() * .8;
+      q.setFromAxisAngle(up, rnd() * 6.28);
+      m4.compose(v.set(x, H(x, z) - .02, z), q, sc.set(s2, s2 * (forest ? .8 : 1), s2));
+      m.setMatrixAt(i, m4);
+      const b = .82 + rnd() * .3; col.setRGB(b * (forest ? .75 : 1), b, b * (forest ? .85 : 1)); m.setColorAt(i, col);
+      i++;
+    }
+  }
+  m.count = i; m.receiveShadow = true; scene.add(m);
+  return m;
+})();
+const PN = 260, motesGeo = new THREE.BufferGeometry(), motesPos = new Float32Array(PN * 3), motesBase = [];
+for (let i = 0; i < PN; i++) motesBase.push([rnd() * 40, rnd() * 8, rnd() * 40, rnd() * 6.28, .5 + rnd()]);
+motesGeo.setAttribute('position', new THREE.BufferAttribute(motesPos, 3));
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+const motes = new THREE.Points(motesGeo, new THREE.PointsMaterial({size:.22, map:dotTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, color:0xfff2b0, opacity:.85}));
+motes.frustumCulled = false; scene.add(motes);
+
+/* ---------- Глава 3: Башня Скорости ---------- */
+npc('ping', 'Инженер Пинг', {body:0xeaf1fb, hat:'helmet', hatC:0x39c6f0, legs:0x2b3a55}, -66, -21, Math.PI / 2);
+cols.push({x:-74, z:-26, r:4.3});
+const towerDoor = new THREE.Group(); towerDoor.position.set(-70, H(-70, -26), -26); towerDoor.rotation.y = Math.PI / 2; scene.add(towerDoor);
+mesh(new THREE.BoxGeometry(3.2, 4.4, .5), M(0x2b3a55), 0, 2.2, 0, towerDoor);
+mesh(new THREE.BoxGeometry(2.4, 3.6, .2), M(0x39c6f0, {emissive:0x1a8fc0, emissiveIntensity:1.6}), 0, 1.9, .2, towerDoor);
+{ const l = label('Вход в Башню', {h:.5}); l.position.y = 5.2; towerDoor.add(l); }
+const towerIn = new THREE.Group(); scene.add(towerIn);
+const neon = M(0x39c6f0, {emissive:0x39c6f0, emissiveIntensity:2.2});
+{
+  const fl = mesh(new THREE.CircleGeometry(18.5, 48), M(0x7f93ad, {roughness:.6}), 0, 0, TZ, towerIn); fl.rotation.x = -Math.PI / 2;
+  for (const r of [6, 12]) { const ring = mesh(new THREE.RingGeometry(r - .08, r + .08, 64), neon, 0, .02, TZ, towerIn); ring.rotation.x = -Math.PI / 2; }
+  const wl = new THREE.Mesh(new THREE.CylinderGeometry(18.6, 18.6, 16, 48, 1, true), new THREE.MeshStandardMaterial({color:0xaebfd4, side:THREE.DoubleSide, roughness:.8}));
+  wl.position.set(0, 8, TZ); wl.receiveShadow = true; towerIn.add(wl);
+  for (const y of [3, 7.5, 12]) mesh(new THREE.TorusGeometry(18.4, .12, 6, 64), neon, 0, y, TZ, towerIn).rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(1.4, 1.8, 6, 16), M(0x2b3a55), 0, 3, TZ, towerIn);
+  for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(1.6 - i * .1, .08, 6, 24), neon, 0, 1.5 + i * 1.6, TZ, towerIn).rotation.x = Math.PI / 2;
+  cols.push({x:0, z:TZ, r:2});
+  const pl = new THREE.PointLight(0x9fe8ff, .8, 40, 1.5); pl.position.set(0, 10, TZ); towerIn.add(pl);
+}
+const exitT = new THREE.Group(); exitT.position.set(0, 0, TZ + 18.2); scene.add(exitT);
+mesh(new THREE.BoxGeometry(4.6, 5, .6), M(0x2b3a55), 0, 2.5, 0, exitT);
+mesh(new THREE.BoxGeometry(3.6, 4.2, .2), M(0x9fd8ff, {emissive:0x5aa8e0, emissiveIntensity:1.8}), 0, 2.1, -.35, exitT);
+{ const l = label('Выход наружу', {h:.5}); l.position.y = 5.8; exitT.add(l); }
+const fmt = v => v.toFixed(1).replace('.', ',');
+function loadT() {
+  if (s.step >= 16) return 1.2;
+  const f = s.fix.filter(n => n < 3).length, g = s.fix.filter(n => n >= 3).length;
+  return [9.8, 6.2, 3.9, 2.1][f] - g * .2;
+}
+let boardLab = null, boardTxt = '';
+function setBoard() {
+  const v = loadT(), txt = `Загрузка: ${fmt(v)} с`;
+  if (txt === boardTxt) return;
+  boardTxt = txt; if (boardLab) towerIn.remove(boardLab);
+  boardLab = label(txt, {h:1.3, w:700, bg:v > 5 ? 'rgba(214,58,58,.95)' : v > 2.5 ? 'rgba(230,140,30,.95)' : 'rgba(46,160,120,.95)'});
+  boardLab.position.set(0, 8.2, TZ); towerIn.add(boardLab);
+}
+const fixData = [
+  {w:'Фото торта · 8 МБ', ok:'Фото: 80 КБ, WebP', x:-8, z:TZ + 9, kind:'img'},
+  {w:'12 скриптов в начале страницы', ok:'Скрипты: defer', x:8, z:TZ + 9, kind:'js'},
+  {w:'Печь-сервер без кэша', ok:'Кэш и CDN включены', x:-14, z:TZ, kind:'srv'},
+  {w:'Прыгающая витрина', ok:'Вёрстка не прыгает', x:14, z:TZ, kind:'cls'},
+  {w:'Телефон-великан', ok:'Адаптивная вёрстка', x:0, z:TZ - 15, kind:'mob'}
+];
+const fixes = fixData.map((d, i) => {
+  const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = Math.atan2(-d.x, TZ - d.z); scene.add(g);
+  const body = new THREE.Group(); g.add(body);
+  let glow = null, top = 4.4;
+  if (d.kind === 'img') {
+    mesh(new THREE.BoxGeometry(3, 2.4, 3), M(0xa8763e), 0, 1.2, 0, body);
+    mesh(new THREE.BoxGeometry(2.4, 1.8, .05), M(0xff9ec4), 0, 1.3, 1.53, body);
+    mesh(new THREE.CylinderGeometry(.5, .55, .5, 14), M(0xfff1dc), 0, 1.1, 1.75, body);
+    mesh(new THREE.SphereGeometry(.12, 8, 6), M(0xd9534f), 0, 1.45, 1.75, body);
+  } else if (d.kind === 'js') {
+    [0xf2c94c, 0x56ccf2, 0xeb5757, 0x9b51e0].forEach((c, k) => mesh(new THREE.CylinderGeometry(.55, .55, 1.4, 14), M(c), (k % 2 - .5) * 1.2, .7, (Math.floor(k / 2) - .5) * 1.2, body));
+    mesh(new THREE.CylinderGeometry(.55, .55, 1.4, 14), M(0x6fcf97), 0, 2.1, 0, body);
+  } else if (d.kind === 'srv') {
+    mesh(new THREE.BoxGeometry(3, 2.6, 2.2), M(0x3a3f4b), 0, 1.3, 0, body);
+    mesh(new THREE.CylinderGeometry(.3, .3, 1.6, 8), M(0x3a3f4b), .9, 3.2, -.4, body);
+    glow = mesh(new THREE.BoxGeometry(2, .5, .1), M(0xff5a2a, {emissive:0xff3a00, emissiveIntensity:2.5}), 0, 1.4, 1.12, body);
+  } else if (d.kind === 'cls') {
+    mesh(new THREE.BoxGeometry(.2, 3, .2), M(0x2b3a55), 0, 1.5, -.2, body);
+    mesh(new THREE.BoxGeometry(3.6, 2.4, .3), M(0xffffff), 0, 2.4, 0, body);
+    mesh(new THREE.BoxGeometry(3.2, .7, .05), M(0xff8c42), 0, 3.1, .17, body);
+    mesh(new THREE.BoxGeometry(1.4, .45, .05), M(0x2ea078), 0, 1.75, .17, body);
+  } else {
+    mesh(new THREE.BoxGeometry(2.2, 4, .3), M(0x1d1a2b), 0, 2.3, 0, body);
+    glow = mesh(new THREE.BoxGeometry(1.9, 3.5, .05), M(0xff8c42, {emissive:0xb04010, emissiveIntensity:1.2}), 0, 2.3, .17, body);
+    top = 5.2;
+  }
+  if (glow) glow.userData.m = glow.material;
+  const lab = label(d.w, {h:.5, bg:'rgba(214,58,58,.92)'}); lab.position.y = top; g.add(lab);
+  const okLab = label(d.ok, {h:.5, bg:'rgba(46,160,120,.95)'}); okLab.position.y = top; okLab.visible = false; g.add(okLab);
+  cols.push({x:d.x, z:d.z, r:d.kind === 'mob' ? 1.3 : 1.9});
+  return Object.assign({}, d, {id:i, g, body, glow, lab, okLab, target:1});
+});
+function setFix(f, on) {
+  f.lab.visible = !on; f.okLab.visible = on;
+  if (f.glow) f.glow.material = on ? M(0x39c6f0, {emissive:0x1a8fc0, emissiveIntensity:2}) : f.glow.userData.m;
+  f.target = on && (f.kind === 'img' || f.kind === 'js') ? .4 : 1;
+  if (!on) f.body.scale.setScalar(1);
+}
+function pad(x, c, txt) {
+  const g = new THREE.Group(); g.position.set(x, 0, TZ - 9); scene.add(g);
+  mesh(new THREE.CylinderGeometry(1.6, 1.6, .16, 24), M(c, {emissive:c, emissiveIntensity:.9}), 0, .08, 0, g);
+  const l = label(txt, {h:.55, bg:'rgba(29,26,43,.9)'}); l.position.y = 2.2; g.add(l);
+  return g;
+}
+const padS = pad(-11, 0x2ea078, 'Старт'), padF = pad(11, 0x39c6f0, 'Финиш');
+const puddles = [[-6, -9], [-2.5, -6.8], [-2.5, -11.2], [2, -9], [6, -6.8], [6, -11.2]].map(([x, z]) => {
+  const m = mesh(new THREE.CircleGeometry(1.4, 24), M(0xd63a3a, {emissive:0x801010}), x, .04, TZ + z); m.rotation.x = -Math.PI / 2; m.castShadow = false;
+  const l = label('8 МБ', {h:.32, bg:'rgba(214,58,58,.9)'}); l.position.set(x, .8, TZ + z); scene.add(l);
+  return {x, z:TZ + z};
+});
+function slowAt(x, z) {
+  if (z > -300) return 1;
+  for (const q of puddles) if (Math.hypot(q.x - x, q.z - z) < 1.5) return .35;
+  return 1;
+}
+let race = null;
+const RACE_LIM = 3.2;
+
+/* ---------- HUD ---------- */
+$('pips').innerHTML = Array.from({length:10}, () => '<i></i>').join('');
+function pageNow() {
+  if (s.step >= 6) return 1;
+  let p = 10;
+  if (s.step >= 2) p -= 2;
+  p -= s.got.length * .6;
+  if (s.title) p -= 2;
+  if (s.desc) p -= 1;
+  return Math.max(1, Math.round(p));
+}
+function posNow() {
+  if (s.step >= 12) return 1;
+  if (s.step >= 8) return 2;
+  const p = pageNow();
+  return p === 1 ? 3 : p * 10 - 3;
+}
+function quest() {
+  switch (s.step) {
+    case 0: return 'Поговорите со <b>Старейшиной Индексом</b> на площади';
+    case 1: return 'Найдите <b>Мостовика Редиректа</b> у сломанного моста';
+    case 2: return 'Перейдите мост и найдите <b>Травницу Семантику</b> в Лесу Ключевых Слов';
+    case 3: return `Соберите верные ключевые слова: <b>${s.got.length} из 5</b>`;
+    case 4: return 'Отнесите слова к <b>Камню Сниппета</b> в деревне';
+    case 5: return 'Вернитесь к <b>Старейшине Индексу</b>';
+    case 6: return 'Найдите <b>гнома Анкора</b> у Шахт Ссылок на востоке';
+    case 7: return player.position.z > 300 ? `Добудьте хорошие ссылки: <b>${s.ore.length} из 4</b>` : 'Войдите в <b>Шахты Ссылок</b> на востоке';
+    case 8: return 'Поговорите с <b>гномом Анкором</b> в шахте';
+    case 9: return `Переключите стрелки перелинковки: <b>${s.levers.length} из 3</b>`;
+    case 10: return 'Войдите в <b>Логово Спам-Дракона</b> в конце шахты';
+    case 11: return `Отклоните башни фермы ссылок: <b>${s.towers.length} из 4</b>. Уворачивайтесь от спам-шаров!`;
+    case 12: return 'Найдите <b>инженера Пинга</b> у Башни Скорости на западе';
+    case 13: return player.position.z < -300 ? `Разгрузите башню: <b>${s.fix.filter(n => n < 3).length} из 3</b> тяжёлых грузов` : 'Войдите в <b>Башню Скорости</b> на западе';
+    case 14: return `Почините витрину и телефон: <b>${s.fix.filter(n => n >= 3).length} из 2</b>`;
+    case 15: return 'Пройдите <b>забег загрузки</b>: от «Старта» до «Финиша» за 3 секунды';
+    default: return 'Все главы пройдены! Пекарня на <b>первом месте</b>, а сайт летает';
+  }
+}
+let toastT = 0;
+function toast(t) { $('toast').innerHTML = t; $('toast').hidden = false; toastT = 4; }
+function hud(quiet) {
+  const p = pageNow();
+  $('pg').textContent = p;
+  const ps = posNow();
+  $('pos').textContent = 'позиция ' + ps;
+  [...$('pips').children].forEach((el, i) => el.classList.toggle('on', i < 11 - p));
+  $('trust').textContent = s.trust;
+  $('loadRow').hidden = s.step < 12; $('load').textContent = fmt(loadT()) + ' с';
+  setBoard();
+  $('qtext').innerHTML = quest();
+  if (!quiet && p * 100 + ps < lastPage) {
+    const r = $('rank'); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse');
+    beep(520, .15, 'triangle', .07, 880); setTimeout(() => beep(880, .2, 'triangle', .06, 1320), 140);
+  }
+  lastPage = p * 100 + ps;
+}
+
+/* ---------- сохранение ---------- */
+function snap() { return Object.assign({}, s, {px:player.position.x, pz:player.position.z, yaw}); }
+function save() { try { localStorage.setItem('hranitel-v1', JSON.stringify(snap())); } catch (e) {} }
+
+/* ---------- диалоги ---------- */
+function snippet() {
+  const t = s.title || 'Главная', d = s.desc || 'Добро пожаловать на наш сайт. Мы рады вас видеть...';
+  const cut = (v, n) => v.length > n ? v.slice(0, n - 1) + '…' : v;
+  return `<div class="serp"><div class="u">pekarnya-u-melnicy.ru › bread</div><div class="t">${esc(cut(t, 60))}</div><div class="d">${esc(cut(d, 160))}</div></div>`;
+}
+function talk(lines, done) {
+  dlg = {lines:lines.slice(), i:0, done};
+  $('dlg').hidden = false; $('prompt').hidden = true; $('act').hidden = true;
+  show();
+}
+function show() {
+  const L = dlg.lines[dlg.i];
+  if (L.fn) L.fn();
+  $('dname').textContent = L.s;
+  $('dtext').innerHTML = typeof L.t === 'function' ? L.t() : L.t;
+  const ch = $('dch'); ch.innerHTML = '';
+  if (L.q) {
+    L.q.forEach((c, k) => {
+      const b = document.createElement('button');
+      const n = document.createElement('span'); n.textContent = (k + 1) + '.';
+      b.append(n, document.createTextNode(c.t));
+      b.addEventListener('click', () => choose(k));
+      ch.append(b);
+    });
+    $('dnext').hidden = true;
+  } else $('dnext').hidden = false;
+  beep(660, .05, 'square', .025);
+}
+function choose(k) {
+  const L = dlg.lines[dlg.i], c = L.q[k];
+  if (!c) return;
+  const add = [{s:L.s, t:(c.ok ? '✔ ' : '✘ ') + c.r}];
+  if (c.ok) { if (L.set) L.set(c); beep(700, .18, 'triangle', .07, 1050); }
+  else { s.trust = Math.max(0, s.trust - 5); add.push(L); beep(220, .25, 'sawtooth', .05, 140); hud(true); }
+  dlg.lines.splice(dlg.i + 1, 0, ...add);
+  next();
+}
+function next() {
+  if (!dlg) return;
+  if (dlg.lines[dlg.i].q && dlg.i + 1 >= dlg.lines.length) return;
+  dlg.i++;
+  if (dlg.i >= dlg.lines.length) {
+    const d = dlg.done; dlg = null; $('dlg').hidden = true;
+    if (d) d();
+    hud(); save();
+  } else show();
+}
+$('dnext').addEventListener('click', next);
+function setStep(n) { s.step = n; hud(); save(); }
+
+/* ---------- сюжет ---------- */
+const EL = 'Старейшина Индекс', RD = 'Мостовик Редирект', CR = 'Кроули, робот-краулер', SM = 'Травница Семантика', RS = 'Камень Сниппета';
+function talkElder() {
+  if (s.step === 0) return talk([
+    {s:EL, t:'А, Хранитель! Наконец-то. У нас беда. <b>Пекарня у Мельницы</b> всегда была на первой странице выдачи: кто искал «свежий хлеб», находил нас.'},
+    {s:EL, t:'А теперь мы на <b>десятой странице</b>. Туда почти никто не заглядывает: большую часть кликов забирают первые несколько результатов.'},
+    {s:EL, t:'Первая беда у реки. Мост в Лес Ключевых Слов рухнул, и робот поисковика больше не может пройти по ссылке.'},
+    {s:EL, t:'Иди по тропинке к реке и найди <b>Мостовика Редиректа</b>. Он знает, как чинить такие мосты.'}
+  ], () => { setStep(1); toast('Новое задание: найдите Мостовика у реки'); });
+  if (s.step === 5) return talk([
+    {s:EL, t:'Слышишь, как быстро крутится мельница? Это к нам идут люди из поиска!'},
+    {s:EL, t:'Мы снова на <b>первой странице</b>, позиция 3. Робот проходит по мосту, страница отвечает на то, что ищут люди, а сниппет зовёт кликнуть.'},
+    {s:EL, t:'Но радоваться рано. Видишь красную тень над северными горами? Это <b>Спам-Дракон</b>. Он строит ферму мусорных ссылок и хочет забрать всю выдачу себе.'},
+    {s:EL, t:'Путь к нему лежит через <b>Шахты Ссылок</b> на востоке. Там тебя ждёт гном Анкор. Отдохни, Хранитель, и в путь.'}
+  ], () => { setStep(6); showEnd(1); });
+  const hint = {
+    1:'Мост за деревней, иди по тропинке к реке. Мостовик Редирект ждёт там.',
+    2:'Мост снова стоит! Теперь в лес, к Травнице Семантике.',
+    3:'Ищи в лесу кристаллы со словами. Бери только то, что люди правда ищут, когда хотят хлеба.',
+    4:'Слова у тебя? Тогда к Камню Сниппета, он у западных домов.',
+    6:'Гном Анкор ждёт тебя у Шахт Ссылок на востоке. Иди по тропинке от площади.',
+    12:'Первое место в выдаче! Но сайт пекарни грузится очень медленно, и люди уходят. Инженер Пинг ждёт у Башни Скорости на западе: иди по тропинке от площади.',
+    16:'Ты настоящий Хранитель Выдачи! Пекарня на первом месте, сайт быстрый, а мельница крутится без устали.'
+  }[s.step] || (s.step < 12 ? 'Шахты Ссылок на востоке. Анкор подскажет, что делать. Удачи, Хранитель!' : 'Башня Скорости на западе. Инженер Пинг подскажет, что делать.');
+  talk([{s:EL, t:hint}]);
+}
+function talkRedirect() {
+  if (s.step === 0) return talk([{s:RD, t:'Мост рухнул, работы невпроворот. Сначала поговори со Старейшиной Индексом на площади.'}]);
+  if (s.step >= 2) return talk([{s:RD, t:'Мост держится крепко. Запомни: <b>301</b> — переехали навсегда, <b>302</b> — временно. А цепочки редиректов не строй, веди сразу на конечный адрес.'}]);
+  talk([
+    {s:RD, t:'Видишь обломки? Раньше мост вёл по адресу <b>/hleb</b>. Хозяева переехали на новый адрес <b>/bread</b>, а старый просто бросили.'},
+    {s:RD, t:'Теперь робот приходит по старой ссылке и получает <b>ошибку 404: страница не найдена</b>. Люди тоже. А ссылки с других сайтов, которые вели на /hleb, теряют всю силу.'},
+    {s:RD, t:'Как починить мост навсегда?', q:[
+      {t:'Ничего не делать: робот сам найдёт новый адрес', r:'Не найдёт. Со временем он выкинет /hleb из индекса, а вес внешних ссылок пропадёт вместе с ним.'},
+      {t:'Закрыть старый адрес в robots.txt', r:'robots.txt только запрещает роботу заходить. Мост от этого не появится, ссылки так и останутся в тупике.'},
+      {t:'Поставить 302, временный редирект', r:'Почти! Но 302 значит «переехали ненадолго», и поисковик может держать в индексе старый адрес. Нам нужен код для переезда навсегда.'},
+      {t:'Поставить 301, постоянный редирект на /bread', ok:1, r:'Точно! 301 говорит «переехали навсегда». Робот и люди попадают на новую страницу, и почти вся сила старых ссылок переходит к ней.'}
+    ]},
+    {s:RD, t:'Смотри, мост собирается!', fn:() => { if (s.step < 2) { s.step = 2; setBridge(true, true); placeCrawler(); beep(300, .5, 'triangle', .08, 600); } }},
+    {s:RD, t:'Совет напоследок: не делай цепочек вроде /a → /b → /c. Каждое звено — лишняя ступенька для робота. Веди сразу на конечный адрес.'}
+  ], () => { setStep(2); toast('Мост починен! Робот снова ходит по ссылке. Страница выдачи: ' + pageNow()); });
+}
+function talkCrawler() {
+  if (s.step < 2) return talk([
+    {s:CR, t:'Бип! Я Кроули, робот-краулер поисковика. Я хожу по сайтам от ссылки к ссылке и записываю страницы в <b>индекс</b>.'},
+    {s:CR, t:'Если страницы нет в индексе, её невозможно найти в поиске. Совсем.'},
+    {s:CR, t:'А тут мост сломан: 404. Дальше я не пройду. Буду ждать здесь.'}
+  ]);
+  if (s.step >= 6) return talk([{s:CR, t:'Бип! Скорость загрузки тоже важна: медленные страницы я обхожу реже, а люди с них уходят. Про это расскажут в Башне Скорости на западе.'}]);
+  talk([
+    {s:CR, t:'Бип-бип! Мост работает! Я прошёл в лес и уже записываю новые страницы.'},
+    {s:CR, t:'Подсказка от робота: файл <b>sitemap.xml</b> — это карта сайта, с ней я быстрее нахожу все страницы. А в <b>robots.txt</b> написано, куда мне ходить нельзя.'}
+  ]);
+}
+function talkSem() {
+  if (s.step === 2) return talk([
+    {s:SM, t:'Тсс, лес слушает. Я Семантика. Я знаю, какими словами люди ищут то, что им нужно.'},
+    {s:SM, t:'Люди не пишут в поиске «хлебобулочная продукция». Они пишут «свежий хлеб» или «торт на заказ». Это и есть <b>ключевые слова</b>: то, что человек реально вводит в строку поиска.'},
+    {s:SM, t:'За каждым запросом стоит <b>намерение</b>. Один хочет купить, другой узнать рецепт, третий найти пекарню рядом. Хорошая страница отвечает именно на это намерение.'},
+    {s:SM, t:'В лесу растут кристаллы со словами. Собери <b>5</b>, которые подходят нашей пекарне. Но осторожно: есть кристаллы-ловушки. Переспам и чужие темы поисковик не прощает.'}
+  ], () => { setStep(3); toast('Найдите 5 верных кристаллов ключевых слов'); });
+  if (s.step === 3) return talk([{s:SM, t:`Собрано ${s.got.length} из 5. Подойди к кристаллу и прочитай слово. Спроси себя: стал бы покупатель пекарни так искать?`}]);
+  if (s.step > 3) return talk([{s:SM, t:'Слова собраны. Неси их в деревню, к Камню Сниппета: из них сложится заголовок сайта.'}]);
+}
+function crystalAct(c) {
+  if (s.step < 3) return talk([{s:'Кристалл', t:`На кристалле светится слово «${esc(c.w)}». Травница Семантика объяснит, какие из них брать.`}]);
+  if (s.step > 3) return talk([{s:'Кристалл', t:'Ключевых слов уже достаточно. Пусть растёт.'}]);
+  c.anim = clock.elapsedTime;
+  if (c.good) {
+    s.got.push(c.id); beep(880, .12, 'sine', .07, 1320); setTimeout(() => beep(1320, .15, 'sine', .05), 90);
+    if (s.got.length >= 5) {
+      talk([{s:SM + ' (эхо)', t:`«${esc(c.w)}». ${c.n}`}, {s:SM + ' (эхо)', t:'Пять верных слов! Теперь неси их в деревню, к <b>Камню Сниппета</b>.'}],
+        () => { setStep(4); toast('Ключевые слова собраны! Идите к Камню Сниппета'); });
+    } else { toast(`✔ «${esc(c.w)}». ${c.n}`); hud(); save(); }
+  } else {
+    c.gem.material = crystalBad;
+    s.bad.push(c.id); s.trust = Math.max(0, s.trust - 15);
+    beep(200, .35, 'sawtooth', .06, 90);
+    talk([{s:'Ловушка!', t:`Кристалл «${esc(c.w)}» рассыпался. ${c.n} <b>Доверие −15.</b>`}]);
+  }
+}
+function talkRune() {
+  if (s.step < 4) return talk([{s:RS, t:'На камне высечено: «Сначала узнай, что ищут люди». Похоже, сначала нужны ключевые слова из леса.'}]);
+  if (s.step > 4) return talk([{s:RS, t:() => 'Так ваш сайт выглядит в выдаче:' + snippet()}]);
+  talk([
+    {s:RS, t:() => 'Камень светится. На нём проступает то, что люди видят в выдаче: <b>сниппет</b> вашего сайта.' + snippet()},
+    {s:RS, t:'Синяя строка — это <b>title</b>, заголовок страницы. Это один из самых сильных сигналов для поисковика и первое, что читает человек.'},
+    {s:RS, t:'Какой title высечь на камне?', set:c => s.title = c.t, q:[
+      {t:'Главная', r:'Заголовок «Главная» есть у миллиона сайтов. Ни поисковик, ни человек не поймут, о чём страница.'},
+      {t:'Пекарня у Мельницы — хлеб на закваске и торты на заказ', ok:1, r:'Отлично! Главные ключевые слова ближе к началу, сразу понятно, что это за место, а длина около 55 символов: поисковик покажет его целиком.'},
+      {t:'Хлеб купить хлеб дёшево хлеб пекарня хлеб торты хлеб доставка хлеб недорого', r:'Переспам, да ещё и длинный: поисковик обрежет заголовок примерно после 60 символов, а повтор слов выглядит как спам.'}
+    ]},
+    {s:RS, t:'Серая строка — <b>meta description</b>, описание страницы. Напрямую на позицию оно почти не влияет, зато решает, нажмёт ли человек на ваш сайт.'},
+    {s:RS, t:'Какое описание выбрать?', set:c => s.desc = c.t, q:[
+      {t:'Добро пожаловать на наш сайт! Мы рады каждому гостю.', r:'Тепло, но пусто. Описание должно объяснить, чем вы полезны, и убедить кликнуть.'},
+      {t:'хлеб, торты, багет, круассаны, пекарня, выпечка, доставка, заказ, недорого, рядом', r:'Это просто список слов для робота. Описание пишут для людей.'},
+      {t:'Печём хлеб на закваске каждое утро с 7:00. Торты на заказ за 24 часа, доставка по району. Заходите!', ok:1, r:'Да! Конкретная польза, цифры и приглашение. Такое описание повышает кликабельность, CTR: долю людей, которые нажали на ваш сайт в выдаче.'}
+    ]},
+    {s:RS, t:() => 'Вот ваш новый сниппет:' + snippet()},
+    {s:RS, t:'Руны вспыхивают золотом. Возвращайся к <b>Старейшине Индексу</b>!'}
+  ], () => { setStep(5); runeFace.material = M(0xffb347, {emissive:0xa05a10}); toast('Сниппет готов! Вернитесь к Старейшине'); });
+}
+function tp(x, z, yw) {
+  player.position.set(x, ground(x, z), z); yaw = yw; faceT = yw + Math.PI;
+  camT.set(x, ground(x, z) + 1.9, z);
+}
+function enterMine() { tp(0, 408, Math.PI); beep(330, .4, 'triangle', .06, 165); toast('Шахты Ссылок'); hud(true); save(); }
+function exitMine() { tp(40, 5, Math.PI / 2); beep(330, .3, 'triangle', .06, 660); hud(true); save(); }
+const AN = 'Гном Анкор', DR = 'Спам-Дракон';
+function talkAnchor() {
+  if (s.step < 6) return talk([{s:AN, t:'Шахты закрыты для сайтов, которых нет даже на первой странице. Сначала помоги своей пекарне, Хранитель.'}]);
+  if (s.step === 6) return talk([
+    {s:AN, t:'Хо! Я гном Анкор, хранитель Шахт Ссылок. Старейшина говорил, что ты вернул пекарню на первую страницу. Неплохо!'},
+    {s:AN, t:'Но чтобы занять <b>первое место</b>, одной хорошей страницы мало. Нужен <b>авторитет</b>. А авторитет в поиске добывают здесь: это <b>ссылки</b> с других сайтов.'},
+    {s:AN, t:'Каждая ссылка на тебя — как голос: «этому сайту можно доверять». Но голоса бывают очень разные.'},
+    {s:AN, t:'Что лучше для пекарни?', q:[
+      {t:'1000 ссылок с купленных мусорных сайтов', r:'Поисковик давно научился распознавать покупные ссылки. В лучшем случае они не сработают, в худшем сайт попадёт под фильтр.'},
+      {t:'5 ссылок с уважаемых сайтов о еде и о нашем районе', ok:1, r:'Верно! Одна ссылка с авторитетного тематического сайта стоит больше, чем тысяча мусорных.'},
+      {t:'Без разницы, главное количество', r:'Количество без качества — ровно то, чем живёт Спам-Дракон.'}
+    ]},
+    {s:AN, t:'Внутри растёт <b>ссылочная руда</b>: на каждой жиле написано, с какого сайта ссылка. Добудь <b>4 хорошие</b>, а мусорные не трогай. Встретимся внутри!', fn:() => gatePlanks.forEach(q => q.visible = false)}
+  ], () => { setStep(7); apply(true); toast('Врата открыты! Войдите в Шахты Ссылок'); });
+  if (s.step === 7) return talk([{s:AN, t:`Добыто ${s.ore.length} из 4. Спроси себя: этот сайт про еду или про наш район? Ему доверяют люди?`}]);
+  if (s.step === 8) return talk([
+    {s:AN, t:'Отличная руда! Теперь важно, <b>как</b> на тебя ссылаются.'},
+    {s:AN, t:'Текст, на котором стоит ссылка, называется <b>анкор</b>. По нему поисковик понимает, о чём страница, куда ведёт ссылка.'},
+    {s:AN, t:'Газета пишет о нас статью. Какой анкор лучше?', q:[
+      {t:'купить хлеб дёшево недорого', r:'Если все ссылки стоят на одном коммерческом запросе, это выглядит как накрутка. Поисковик такое замечает.'},
+      {t:'здесь', r:'Не вредно, но ничего не говорит о странице. Лучше, когда текст ссылки описывает, куда она ведёт.'},
+      {t:'Пекарня у Мельницы, где пекут хлеб на закваске', ok:1, r:'Да! Естественный анкор: название и описание. Разнообразные живые анкоры — признак честных ссылок.'}
+    ]},
+    {s:AN, t:'Форум ставит ссылку с пометкой nofollow. Это плохо?', q:[
+      {t:'Да, такая ссылка бесполезна', r:'Не совсем. Nofollow передаёт мало веса, но приводит живых людей. В естественном профиле такие ссылки всегда есть.'},
+      {t:'Нет, это нормально', ok:1, r:'Верно. Nofollow — обычная часть ссылочного профиля. А люди с форума покупают хлеб по-настоящему.'}
+    ]},
+    {s:AN, t:'Последнее: ссылки бывают и внутренние. Видишь рельсы? Это <b>перелинковка</b>, ссылки между страницами твоего же сайта. Переключи <b>3 стрелки</b>, чтобы вагонетки ходили между страницами.'}
+  ], () => { setStep(9); toast('Переключите 3 стрелки перелинковки'); });
+  if (s.step === 9) return talk([{s:AN, t:`Переключено ${s.levers.length} из 3. Стрелки стоят у рельсов, на каждой написано, какие страницы она связывает.`}]);
+  if (s.step === 10) return talk([{s:AN, t:'Двери Логова открыты. Там прячется <b>Спам-Дракон</b>. Его сила — башни фермы ссылок. Отклоняй их по одной и уворачивайся от спам-шаров!'}]);
+  if (s.step === 11) return talk([{s:AN, t:'Отклоняй башни! Подойди к каждой и нажми E.'}]);
+  talk([{s:AN, t:'Ты победил Спам-Дракона! В шахтах снова чисто, а пекарня на первом месте. Хо-хо!'}]);
+}
+function placeAnchor() {
+  const a = npcs.anchor, inside = s.step >= 7, x = inside ? 4 : 40.5, z = inside ? 411 : 10.5;
+  a.g.position.set(x, ground(x, z), z); a.col.x = x; a.col.z = z; a.home = inside ? Math.PI : -Math.PI / 2;
+}
+function oreAct(o) {
+  if (s.step > 7) return talk([{s:'Жила', t:'Ссылок уже достаточно. Качество важнее количества!'}]);
+  o.anim = clock.elapsedTime;
+  if (o.good) {
+    s.ore.push(o.id); beep(660, .1, 'square', .05, 990); setTimeout(() => beep(990, .15, 'sine', .05), 90);
+    if (s.ore.length >= 4) talk([{s:AN + ' (эхо)', t:`«${esc(o.w)}». ${o.n}`}, {s:AN + ' (эхо)', t:'Четыре отличные ссылки! Подходи ко мне, я в начале шахты, у выхода.'}], () => { setStep(8); toast('Ссылки добыты! Позиция растёт'); });
+    else { toast(`✔ ${esc(o.w)}. ${o.n}`); hud(); save(); }
+  } else {
+    o.gem.material = crystalBad; s.oreBad.push(o.id); s.trust = Math.max(0, s.trust - 15);
+    beep(200, .35, 'sawtooth', .06, 90);
+    talk([{s:'Токсичная ссылка!', t:`«${esc(o.w)}» рассыпалась в пыль. ${o.n} <b>Доверие −15.</b>`}]);
+  }
+}
+function leverAct(l) {
+  if (s.step < 9) return talk([{s:'Стрелка', t:'Стрелка заржавела. Сначала поговорите с гномом Анкором.'}]);
+  if (s.levers.includes(l.id)) return talk([{s:'Стрелка', t:`Ссылка «${esc(l.w)}» уже работает. ${l.n}`}]);
+  s.levers.push(l.id); setLever(l, true); beep(440, .12, 'square', .05, 660);
+  if (s.levers.length >= 3) talk([{s:'Стрелка', t:`«${esc(l.w)}». ${l.n}`}, {s:AN + ' (эхо)', t:'Все страницы связаны! Слышишь грохот? Это открылись двери <b>Логова Спам-Дракона</b> в конце шахты. Его сила — башни фермы ссылок. Отклоняй их и уворачивайся от спам-шаров!'}],
+    () => { setStep(10); doorG.visible = false; toast('Логово открыто!'); });
+  else { toast(`✔ ${esc(l.w)}. ${l.n}`); hud(); save(); }
+}
+function bossIntro() {
+  talk([
+    {s:DR, t:'РРР! Кто посмел войти в моё логово? Я Спам-Дракон! Мои башни качают тысячи ссылок, и скоро вся выдача будет моей!'},
+    {s:AN + ' (эхо)', t:'Его сила в башнях. Подойди к каждой и <b>отклони</b> её ссылки. И не попадай под спам-шары: каждый бьёт по доверию!'}
+  ], () => { shotT = 1.5; tp(0, 480, Math.PI); setStep(11); });
+}
+function towerAct(tw) {
+  if (s.step !== 11) return;
+  s.towers.push(tw.id); tw.anim = clock.elapsedTime;
+  beep(500, .4, 'triangle', .07, 120);
+  if (s.towers.length === 1) talk([{s:'Башня отклонена', t:`«${esc(tw.w)}»: ${tw.n} Поисковики дают инструмент <b>отклонения ссылок</b> (Disavow): он говорит «эти ссылки не учитывайте». Пользуются им осторожно, только против явного мусора.`}]);
+  else if (s.towers.length < 4) { toast(`Башня «${esc(tw.w)}» отклонена. ${tw.n}`); hud(); }
+  else talk([
+    {s:DR, t:'Нет! Мои башни! Без фермы ссылок я... я просто ящерица!'},
+    {s:DR, t:'Но я вернусь! Куплю новые ссылки, ещё больше!'},
+    {s:DR, t:'Что ответишь дракону?', q:[
+      {t:'Тогда я тоже куплю ссылки, ещё больше твоих!', r:'Так вы сами станете драконом. Покупные ссылки поисковик рано или поздно обнуляет, а сайт наказывает.'},
+      {t:'Пожалуюсь на тебя и буду просто ждать', r:'Жалоба на спам — дело хорошее, но одна она пекарню наверх не поднимет. Нужна своя сила.'},
+      {t:'Мне не нужны покупные ссылки: на полезные страницы ссылаются сами', ok:1, r:'Дракон съёживается! Лучшие ссылки нельзя купить: их ставят люди, потому что вы им полезны.'}
+    ]},
+    {s:DR, t:'Пффф... Дракон сжимается до размеров ящерки и, ворча, улетает прочь.'}
+  ], () => { defeatT = clock.elapsedTime; setStep(12); setTimeout(() => showEnd(2), 2600); });
+}
+function hit(v) {
+  s.trust = Math.max(0, s.trust - 5); beep(150, .3, 'square', .06, 80);
+  const d = v.clone().setY(0).normalize(), p = player.position, nx = p.x + d.x * 2.5, nz = p.z + d.z * 2.5;
+  if (!blocked(nx, nz)) { p.x = nx; p.z = nz; }
+  if (s.trust <= 0) { s.trust = 50; tp(0, 476, Math.PI); toast('Фильтр поисковика! Слишком много спама. Доверие восстановлено до 50, попробуйте ещё раз.'); }
+  else toast('Спам-шар! Доверие −5');
+  hud(true);
+}
+function talkGate() {
+  if (s.step >= 7) return enterMine();
+  if (s.step === 6) return talk([{s:'Врата Шахт Ссылок', t:'Вход заколочен. Рядом стоит гном Анкор: похоже, ключ у него.'}]);
+  talk([
+    {s:'Врата Шахт Ссылок', t:'Вход заколочен досками. На них надпись: «Только для сайтов с первой страницы».'},
+    {s:'Врата Шахт Ссылок', t:'Внизу кто-то нацарапал: «Одна ссылка с уважаемого сайта стоит больше, чем сотня с мусорных».'}
+  ]);
+}
+
+const PG = 'Инженер Пинг';
+function enterTower() { tp(0, TZ + 10, 0); beep(520, .3, 'triangle', .06, 1040); toast('Башня Скорости'); hud(true); save(); }
+function exitTower() { race = null; tp(-65, -26, -Math.PI / 2); beep(520, .3, 'triangle', .06, 260); hud(true); save(); }
+function placePing() {
+  const n = npcs.ping, inside = s.step >= 13, x = inside ? 4 : -66, z = inside ? TZ + 8 : -21;
+  n.g.position.set(x, ground(x, z), z); n.col.x = x; n.col.z = z; n.home = inside ? 0 : Math.PI / 2;
+}
+function towerDoorAct() {
+  if (s.step >= 13) return enterTower();
+  if (s.step === 12) return talk([{s:'Башня Скорости', t:'Дверь заперта. Рядом ходит инженер Пинг: похоже, ключ у него.'}]);
+  talk([{s:'Башня Скорости', t:'На двери табличка: «Закрыто на техобслуживание. Сначала разберитесь с драконом».'}]);
+}
+function talkPing() {
+  if (s.step < 12) return talk([{s:PG, t:'Бип! Башня закрыта на техобслуживание. Приходи, когда пекарня будет на первом месте.'}]);
+  if (s.step === 12) return talk([
+    {s:PG, t:'Бип-бип... Ой, привет! Я инженер Пинг, смотритель Башни Скорости. Я измеряю, как быстро сайты открываются у людей.'},
+    {s:PG, t:'Беда: страница пекарни грузится почти <b>10 секунд</b>. Человек нажимает на неё в выдаче, ждёт, ждёт... и уходит обратно к соседям.'},
+    {s:PG, t:'Как поисковик относится к медленному сайту?', q:[
+      {t:'Никак, скорость не важна, главное тексты', r:'Важна! Скорость и удобство страницы входят в сигналы ранжирования. А главное, с медленных сайтов уходят люди.'},
+      {t:'Считает, что людям на нём неудобно, и это минус', ok:1, r:'Точно. Удобство страницы поисковики оценивают по метрикам Core Web Vitals: как быстро появляется главное (LCP), как быстро сайт откликается на нажатия (INP) и не прыгает ли вёрстка (CLS).'},
+      {t:'Считает его солидным, раз он так долго думает', r:'Хе-хе, нет. Каждая лишняя секунда ожидания уводит часть посетителей.'}
+    ]},
+    {s:PG, t:'Внутри башни три тяжёлых груза тормозят загрузку. Разберись с ними. Дверь я уже открыл!'}
+  ], () => { setStep(13); apply(true); toast('Войдите в Башню Скорости'); });
+  if (s.step === 13) return talk([{s:PG, t:`Осталось грузов: ${3 - s.fix.filter(n => n < 3).length}. Подойди к каждому и выбери правильную оптимизацию.`}]);
+  if (s.step === 14) return talk([{s:PG, t:'Сайт уже грузится за пару секунд! Осталось две беды: прыгающая витрина у восточной стены и телефон-великан у северной.'}]);
+  if (s.step === 15) return talk([{s:PG, t:'Встань на зелёную площадку «Старт» и добеги до «Финиша» за 3 секунды. Беги с Shift и обходи красные лужи тяжёлых картинок!'}]);
+  talk([{s:PG, t:'Страница летает! Загрузка 1,2 секунды, все метрики зелёные. Бип-бип!'}]);
+}
+const fixQ = [
+  {t:'Фото торта на главной весит <b>8 МБ</b>, оно размером 6000×4000 пикселей. А показывают его в окошке шириной 400 пикселей.', q:'Как облегчить картинку?', o:[
+    {t:'Уменьшить её стилями CSS до 400 пикселей', r:'Браузер всё равно скачает все 8 МБ, а потом сам её уменьшит. Груз остаётся.'},
+    {t:'Сжать, уменьшить до нужного размера и сохранить в WebP или AVIF', ok:1, r:'Да! Теперь картинка весит около 80 КБ, в сто раз меньше. А картинкам ниже первого экрана добавь ленивую загрузку: loading="lazy".'},
+    {t:'Удалить все фото с сайта', r:'Пекарня без фото торта? Люди хотят видеть, что покупают. Картинки оптимизируют, а не удаляют.'}]},
+  {t:'Двенадцать скриптов: чат, три счётчика, виджет погоды, падающие снежинки... Все грузятся в самом начале и не дают странице показаться.', q:'Что с ними делать?', o:[
+    {t:'Склеить в один огромный файл и оставить в начале', r:'Груз тот же, просто в одной бочке. Страница всё так же ждёт.'},
+    {t:'Убрать ненужные, а остальные грузить отложенно (defer или async)', ok:1, r:'Верно! Сначала показываем главное, второстепенное подгружаем потом. И сайт быстрее откликается на нажатия (INP).'},
+    {t:'Добавить ещё один скрипт-ускоритель', r:'Ускорить лишние скрипты ещё одним скриптом? Так груз только растёт.'}]},
+  {t:'Печь-сервер. Каждый раз, когда кто-то открывает страницу, она собирает её с нуля. А гости из далёких городов ждут, пока данные доедут.', q:'Как ускорить ответ сервера?', o:[
+    {t:'Попросить посетителей немного подождать', r:'Ждать не будут. В выдаче рядом есть сайт, который откроется быстрее.'},
+    {t:'Купить сервер в десять раз мощнее и больше ничего не менять', r:'Поможет немного, но дорого. Кэш и CDN дают больше и почти даром.'},
+    {t:'Включить кэширование и раздавать файлы через CDN', ok:1, r:'Да! Кэш хранит готовую страницу, а CDN держит копии файлов на серверах по всему миру, поближе к людям. Время ответа сервера резко падает.'}]},
+  {t:'Витрина дёргается: пока грузится баннер, кнопка «Заказать торт» прыгает вниз, и люди нажимают не туда.', q:'Как остановить прыжки?', o:[
+    {t:'Заранее указать размеры картинок и оставить место под баннер', ok:1, r:'Да! Браузер сразу резервирует место, и ничего не прыгает. За это отвечает метрика CLS, сдвиг вёрстки.'},
+    {t:'Сделать кнопку побольше', r:'Она всё равно будет прыгать, просто большая.'},
+    {t:'Перезагружать баннер каждые 5 секунд', r:'Так прыжков станет ещё больше.'}]},
+  {t:'Огромный телефон. На нём сайт пекарни: текст мелкий, по кнопкам не попасть пальцем, всё уезжает вбок.', q:'Что важно знать про телефоны?', o:[
+    {t:'С телефонов почти никто не ищет, можно не стараться', r:'Наоборот: с телефонов ищут больше половины людей, а поисковик в первую очередь смотрит мобильную версию сайта.'},
+    {t:'Сайт должен быть адаптивным: удобным на любом экране', ok:1, r:'Верно! Поисковик индексирует прежде всего мобильную версию сайта. Читаемый текст, крупные кнопки, ничего не уезжает вбок.'},
+    {t:'Сделать вместо сайта отдельное приложение', r:'Приложение — дело хорошее, но в поиске люди находят сайт. Удобным должен быть именно он.'}]}
+];
+function fixAct(f) {
+  if (s.step < 13) return;
+  if (f.id >= 3 && s.step < 14) return talk([{s:PG + ' (эхо)', t:'Сначала разгрузи три тяжёлых груза: картинку, скрипты и печь-сервер.'}]);
+  const Q = fixQ[f.id];
+  talk([{s:f.w, t:Q.t}, {s:f.w, t:Q.q, q:Q.o, set:() => { if (!s.fix.includes(f.id)) s.fix.push(f.id); setFix(f, true); beep(880, .25, 'triangle', .06, 1320); }}], afterFix);
+}
+function afterFix() {
+  const heavy = s.fix.filter(n => n < 3).length, light = s.fix.filter(n => n >= 3).length;
+  if (s.step === 13 && heavy >= 3) { setStep(14); toast('Грузы сняты! Загрузка 2,1 с. Осталось: прыгающая витрина и телефон'); }
+  else if (s.step === 14 && light >= 2) talk([{s:PG + ' (эхо)', t:'Витрина стоит, телефон доволен! Последняя проверка: <b>забег загрузки</b>. Встань на зелёную площадку «Старт» и добеги до «Финиша» за 3 секунды. Беги с Shift и обходи красные лужи тяжёлых картинок!'}], () => { setStep(15); toast('Забег загрузки: встаньте на «Старт»'); });
+  else { hud(); save(); toast(`Загрузка сайта: ${fmt(loadT())} с`); }
+}
+function startRace() { tp(-11, TZ - 9, -Math.PI / 2); race = {phase:'count', t0:clock.elapsedTime, n:4}; }
+function raceWin(tt) {
+  [523, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .25, 'triangle', .06), i * 120));
+  talk([
+    {s:PG + ' (эхо)', t:`Финиш за <b>${fmt(tt)} с</b>! Страница доехала до человека быстрее, чем он успел заскучать.`},
+    {s:PG + ' (эхо)', t:'Смотри на табло: загрузка 1,2 секунды, все метрики Core Web Vitals зелёные. Люди остаются, заказывают торты, а поисковик доволен.'},
+    {s:PG + ' (эхо)', t:'Ты прошёл все испытания, Хранитель. Пекарня у Мельницы на первом месте, и она его заслуживает!'}
+  ], () => { setStep(16); showEnd(3); });
+}
+
+const inter = [
+  {o:npcs.ping.g, r:3.4, name:'Инженер Пинг', verb:'Поговорить', act:talkPing},
+  {o:towerDoor, r:4, name:'Башня Скорости', verb:() => s.step >= 13 ? 'Войти' : 'Осмотреть', act:towerDoorAct},
+  {o:exitT, r:3.8, name:'наружу', verb:'Выйти', act:exitTower},
+  ...fixes.map(f => ({o:f.g, r:3.4, name:f.w, verb:'Починить', act:() => fixAct(f), off:() => s.fix.includes(f.id)})),
+  {o:padS, r:2.2, name:'забег загрузки', verb:'Начать', act:startRace, off:() => s.step !== 15 || !!race},
+  {o:npcs.elder.g, r:3.4, name:'Старейшина Индекс', verb:'Поговорить', act:talkElder},
+  {o:npcs.redirect.g, r:3.4, name:'Мостовик Редирект', verb:'Поговорить', act:talkRedirect},
+  {o:npcs.crawler.g, r:3.4, name:'Кроули', verb:'Поговорить', act:talkCrawler},
+  {o:npcs.sem.g, r:3.4, name:'Травница Семантика', verb:'Поговорить', act:talkSem},
+  {o:rune, r:3.6, name:'Камень Сниппета', verb:'Осмотреть', act:talkRune},
+  {o:gate, r:6, name:'Шахты Ссылок', verb:() => s.step >= 7 ? 'Войти' : 'Осмотреть', act:talkGate},
+  {o:npcs.anchor.g, r:3.4, name:'Гном Анкор', verb:'Поговорить', act:talkAnchor},
+  {o:exitG, r:3.6, name:'наружу', verb:'Выйти', act:exitMine},
+  ...ores.map(o => ({o:o.g, r:2.8, name:o.w, verb:'Добыть ссылку', act:() => oreAct(o), off:() => s.step < 7 || o.anim >= 0 || !o.g.visible})),
+  ...levers.map(l => ({o:l.g, r:2.4, name:l.w, verb:'Стрелка', act:() => leverAct(l)})),
+  ...towers.map(tw => ({o:tw.g, r:3.4, name:tw.w, verb:'Отклонить башню', act:() => towerAct(tw), off:() => s.step !== 11 || tw.anim >= 0 || !tw.g.visible})),
+  ...crystals.map(c => ({o:c.g, r:2.6, name:'«' + c.w + '»', verb:'Взять кристалл', act:() => crystalAct(c), off:() => c.anim >= 0 || !c.g.visible}))
+];
+function placeCrawler() {
+  const c = npcs.crawler, built = s.step >= 2, x = built ? -4.5 : -4.5, z = built ? -28 : -9.5;
+  c.g.position.set(x, H(x, z), z); c.col.x = x; c.col.z = z;
+}
+function needs(id) {
+  return {elder:s.step === 0 || s.step === 5, redirect:s.step === 1, sem:s.step === 2, crawler:false, anchor:s.step === 6 || s.step === 8, ping:s.step === 12}[id];
+}
+function target() {
+  let g = {0:npcs.elder.g, 1:npcs.redirect.g, 2:npcs.sem.g, 4:rune, 5:npcs.elder.g, 6:npcs.anchor.g, 7:gate, 8:npcs.anchor.g, 10:doorG, 12:npcs.ping.g, 13:towerDoor, 15:padS}[s.step] || null;
+  const zo = z => z > 300 ? 1 : z < -300 ? 2 : 0, pz = zo(player.position.z);
+  if ((s.step === 7 && pz === 1) || (s.step === 13 && pz === 2) || (s.step === 15 && race)) g = null;
+  if (g && zo(g.position.z) !== pz) g = pz === 1 ? exitG : pz === 2 ? exitT : zo(g.position.z) === 1 ? gate : towerDoor;
+  return g;
+}
+function interact() {
+  if (dlg) return next();
+  if (near) near.act();
+}
+
+function showEnd(ch) {
+  if (ch === 3) {
+    $('endKick').textContent = 'Глава 3 пройдена'; $('endH').textContent = 'Сайт летает';
+    $('endBody').innerHTML = `<p>Страница пекарни открывается за 1,2 секунды вместо 9,8. Люди больше не уходят, а Пекарня у Мельницы прочно держит первое место.</p>
+  <div class="stats"><div><b>1,2 с</b><span>загрузка сайта</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div><div><b>1</b><span>позиция в выдаче</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">Что вы освоили: <b>сжатие картинок</b> и WebP, <b>отложенная загрузка</b> скриптов, <b>кэш и CDN</b>, стабильная вёрстка (<b>CLS</b>) и <b>мобильная версия</b>. Это финал первой части приключения!</p>`;
+    $('end').hidden = false; playing = false;
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, .3, 'triangle', .06), i * 130));
+    return;
+  }
+  if (ch === 2) {
+    $('endKick').textContent = 'Глава 2 пройдена'; $('endH').textContent = 'Первое место в выдаче';
+    $('endBody').innerHTML = `<p>Спам-Дракон повержен, его ферма ссылок отклонена. Пекарня у Мельницы на первой позиции по запросу «свежий хлеб».</p>
+  <div class="stats"><div><b>1</b><span>позиция в выдаче</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div><div><b>${s.ore.length}</b><span>качественных ссылки</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">Что вы освоили: <b>качество ссылок</b> важнее количества, <b>анкоры</b> и nofollow, <b>внутренняя перелинковка</b>, <b>отклонение</b> мусорных ссылок. Впереди Башня Скорости.</p>`;
+    $('end').hidden = false; playing = false;
+    [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, .3, 'triangle', .06), i * 140));
+    return;
+  }
+  $('endKick').textContent = 'Глава 1 пройдена'; $('endH').textContent = 'Снова на первой странице';
+  $('endBody').innerHTML = `<p>Пекарня у Мельницы снова на первой странице выдачи, на третьей позиции. Мельница крутится, люди идут за хлебом.</p>
+  <div class="stats"><div><b>1</b><span>страница выдачи</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div><div><b>${s.got.length}</b><span>ключевых слов</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">Что вы освоили: <b>301-редирект</b> для переезда страниц, <b>ключевые слова</b> и намерение поиска, <b>title</b> и <b>description</b>. Дальше Шахты Ссылок: гном Анкор ждёт у врат на востоке.</p>`;
+  $('end').hidden = false; playing = false;
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .3, 'triangle', .06), i * 140));
+}
+$('bGo').addEventListener('click', () => { $('end').hidden = true; playing = true; });
+
+/* ---------- управление ---------- */
+addEventListener('keydown', e => {
+  K[e.code] = true;
+  if (!playing) return;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  if (dlg && dlg.lines[dlg.i].q && /^Digit[1-4]$/.test(e.code)) return choose(+e.code.slice(5) - 1);
+  if (['KeyE', 'Space', 'Enter'].includes(e.code)) {
+    if (dlg && dlg.lines[dlg.i].q) return;
+    interact();
+  }
+});
+addEventListener('keyup', e => { K[e.code] = false; });
+addEventListener('blur', () => { for (const k in K) K[k] = false; });
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (drag) return; drag = {id:e.pointerId, x:e.clientX, y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  yaw -= (e.clientX - drag.x) * .006;
+  pitch = Math.min(1.25, Math.max(.08, pitch + (e.clientY - drag.y) * .004));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => { dist = Math.min(16, Math.max(4, dist + e.deltaY * .01)); e.preventDefault(); }, {passive:false});
+
+const jz = $('joy'), kn = $('knob');
+let jid = null;
+function jmove(e) {
+  const r = jz.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const l = Math.hypot(dx, dy), m = 50;
+  if (l > m) { dx *= m / l; dy *= m / l; }
+  kn.style.transform = `translate(${dx}px,${dy}px)`;
+  joy.x = dx / m; joy.y = -dy / m;
+}
+jz.addEventListener('pointerdown', e => { jid = e.pointerId; jz.setPointerCapture(jid); jmove(e); });
+jz.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
+const jend = e => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; kn.style.transform = ''; };
+jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
+$('act').addEventListener('click', interact);
+$('prompt').addEventListener('click', interact);
+
+/* ---------- цикл ---------- */
+const clock = new THREE.Clock();
+const camT = new THREE.Vector3(0, 2, 16);
+let promptKey = '';
+function update(dt, t) {
+  const p = player.position;
+  let ix = joy.x, iy = joy.y, mv = 0;
+  if (K.KeyW || K.ArrowUp) iy += 1;
+  if (K.KeyS || K.ArrowDown) iy -= 1;
+  if (K.KeyA || K.ArrowLeft) ix -= 1;
+  if (K.KeyD || K.ArrowRight) ix += 1;
+  if (playing && !dlg && !(race && race.phase === 'count') && (ix || iy)) {
+    const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; }
+    const sy = Math.sin(yaw), cy = Math.cos(yaw);
+    const mx = -sy * iy + cy * ix, mz = -cy * iy - sy * ix;
+    const run = K.ShiftLeft || K.ShiftRight || (jid !== null && Math.hypot(joy.x, joy.y) > .92);
+    const sp = (run ? 11 : 6.5) * Math.min(1, Math.hypot(ix, iy)) * slowAt(p.x, p.z);
+    const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
+    if (!blocked(nx, p.z)) p.x = nx;
+    if (!blocked(p.x, nz)) p.z = nz;
+    faceT = Math.atan2(mx, mz); mv = sp;
+  }
+  if (!playing) yaw += dt * .07;
+  player.rotation.y = lerpA(player.rotation.y, faceT, 1 - Math.exp(-12 * dt));
+  p.y = ground(p.x, p.z);
+  walkT += dt * (mv ? mv * 1.5 : 0);
+  const sw = mv ? Math.sin(walkT) * .7 : 0;
+  P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * .8; P.armR.rotation.x = sw * .8;
+  P.rig.position.y = mv ? Math.abs(Math.sin(walkT)) * .09 : Math.sin(t * 2) * .02;
+  if (P.cape) P.cape.rotation.x = lerpA(P.cape.rotation.x, mv ? .25 + mv * .03 + Math.sin(walkT * 2) * .06 : .12 + Math.sin(t * 1.5) * .03, 1 - Math.exp(-6 * dt));
+
+  camT.lerp(new THREE.Vector3(p.x, p.y + 1.9, p.z), 1 - Math.exp(-10 * dt));
+  const cp = Math.cos(pitch);
+  let cx = camT.x + Math.sin(yaw) * cp * dist, cz = camT.z + Math.cos(yaw) * cp * dist;
+  if (p.z < -300) {
+    const dx = cx, dz = cz - TZ, r = Math.hypot(dx, dz);
+    if (r > 16.8) { cx = dx * 16.8 / r; cz = TZ + dz * 16.8 / r; }
+  } else if (p.z > 300) {
+    if (p.z < 472) { cx = Math.max(-10.2, Math.min(10.2, cx)); cz = Math.max(401.6, Math.min(469, cz)); }
+    else {
+      const dx = cx, dz = cz - AZ, r = Math.hypot(dx, dz);
+      if (r > 20.5) { cx = dx * 20.5 / r; cz = AZ + dz * 20.5 / r; }
+      if (cz < 473) { cz = 473; cx = Math.max(-3, Math.min(3, cx)); }
+    }
+  }
+  camera.position.set(cx, Math.max(camT.y + Math.sin(pitch) * dist, ground(cx, cz) + .7), cz);
+  if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT);
+  sun.position.set(p.x + 30, p.y + 50, p.z + 20); sun.target.position.copy(p);
+
+  // мир
+  const pa = waterGeo.attributes.position;
+  for (let i = 0; i < pa.count; i++) pa.setY(i, wBase[i * 3 + 1] + Math.sin(wBase[i * 3] * .3 + t * 1.6) * .08 + Math.cos(wBase[i * 3 + 2] * .9 + t) * .05);
+  pa.needsUpdate = true;
+  blades.rotation.z -= dt * (.25 + (10 - pageNow()) * .28);
+  for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
+  if (s.step < 10) {
+    const da = t * .12;
+    dragon.visible = true; dragon.scale.setScalar(1); dragon.userData.lab.scale.copy(dragon.userData.ls);
+    dragon.position.set(15 + Math.cos(da) * 30, 55 + Math.sin(t * .7) * 3, -118 + Math.sin(da) * 18);
+    dragon.rotation.y = -da;
+  } else if (s.step < 12) {
+    dragon.visible = true; dragon.scale.setScalar(.75); dragon.userData.lab.scale.copy(dragon.userData.ls).multiplyScalar(.3);
+    if (s.towers.length < 4) dragon.position.set(Math.cos(t * .5) * 6, 4.2 + Math.sin(t * 1.3) * .5, AZ + 3 + Math.sin(t * .5) * 6);
+    else dragon.position.lerp(new V3(0, 3, AZ + 4), 1 - Math.exp(-2 * dt));
+    dragon.rotation.y = lerpA(dragon.rotation.y, Math.atan2(p.x - dragon.position.x, p.z - dragon.position.z), 1 - Math.exp(-3 * dt));
+  } else if (defeatT >= 0) {
+    const k = (t - defeatT) / 2.5;
+    if (k >= 1) { dragon.visible = false; defeatT = -1; }
+    else { dragon.scale.setScalar(.75 * (1 - k) + .03); dragon.position.y += dt * 5; }
+  } else dragon.visible = false;
+  const fl = Math.sin(t * 3) * .5;
+  if (dragon.userData[-1]) { dragon.userData[-1].rotation.z = -fl; dragon.userData[1].rotation.z = fl; }
+
+  if (bridge.anim >= 0) {
+    const k = (t - bridge.anim) / 1.6, mids = bridge.planks.filter(q => !q.userData.end);
+    mids.forEach((q, i) => { const v = Math.min(1, Math.max(.001, k * mids.length - i * .8)); q.scale.set(v, v, v); });
+    if (k > 1.6) { bridge.anim = -1; mids.forEach(q => q.scale.set(1, 1, 1)); }
+  }
+  for (const c of crystals) {
+    if (!c.g.visible) continue;
+    c.gem.rotation.y = t * 1.2 + c.id;
+    c.lab.visible = Math.hypot(c.x - p.x, c.z - p.z) < 26;
+    c.gem.position.y = 1.4 + Math.sin(t * 2 + c.id) * .15;
+    if (c.anim >= 0) {
+      const v = 1 - (t - c.anim) * 2.5;
+      if (v <= 0) c.g.visible = false; else { c.g.scale.setScalar(v); c.gem.position.y += (1 - v) * 2; }
+    }
+  }
+  for (const id in npcs) {
+    const n = npcs[id], d = Math.hypot(n.g.position.x - p.x, n.g.position.z - p.z);
+    n.mark.visible = needs(id);
+    n.lab.visible = d < 30;
+    n.mark.position.y = (id === 'crawler' ? 3.4 : 4.4) + Math.sin(t * 3) * .15;
+    const want = d < 7 ? Math.atan2(p.x - n.g.position.x, p.z - n.g.position.z) : n.home;
+    n.g.rotation.y = lerpA(n.g.rotation.y, want, 1 - Math.exp(-4 * dt));
+    if (n.legs) n.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 4 + i) * .12);
+    else n.rig.position.y = Math.sin(t * 1.5 + n.g.position.x) * .03;
+  }
+  runeMark.visible = s.step === 4;
+  runeMark.position.y = 4.9 + Math.sin(t * 3) * .15;
+  const tg = target();
+  beacon.visible = !!tg && playing;
+  if (tg) { beacon.position.set(tg.position.x, tg.position.y + 30, tg.position.z); beacon.material.opacity = .2 + Math.sin(t * 2.5) * .07; }
+
+  // глава 2
+  const zone = p.z > 300 ? 1 : p.z < -300 ? 2 : 0;
+  if (zone !== wasMine) {
+    wasMine = zone;
+    const c = [SKY, 0x1c1622, 0x9fb6d2][zone];
+    scene.background.setHex(c); scene.fog.color.setHex(c);
+    scene.fog.near = [70, 14, 25][zone]; scene.fog.far = [230, 80, 95][zone];
+    hemi.intensity = [.62, .32, .5][zone]; sun.intensity = [.85, .3, .4][zone];
+    sky.visible = zone === 0;
+    motes.material.color.setHex([0xfff2b0, 0xff9a4a, 0x8fe9ff][zone]);
+    if (zone !== 2) race = null;
+    hud(true);
+  }
+  sky.position.copy(camera.position);
+  wind.value = t;
+  if (motes.visible) {
+    const up = [.15, 1, .6][zone], wr = (v, c) => c + ((((v - c) % 40) + 60) % 40) - 20, pa2 = motesGeo.attributes.position;
+    for (let i = 0; i < PN; i++) {
+      const b = motesBase[i];
+      pa2.setXYZ(i, wr(b[0] + Math.sin(t * .3 + b[3]) * 1.5, p.x), p.y + .3 + ((b[1] + t * up * b[4]) % 8), wr(b[2] + Math.cos(t * .25 + b[3]) * 1.5, p.z));
+    }
+    pa2.needsUpdate = true;
+  }
+  for (const f of fixes) {
+    const sc2 = f.body.scale.x + (f.target - f.body.scale.x) * (1 - Math.exp(-4 * dt));
+    f.body.scale.setScalar(sc2);
+    f.body.position.x = f.kind === 'cls' && !s.fix.includes(3) ? Math.sin(t * 23) * .12 + Math.sin(t * 7) * .08 : 0;
+    if (f.kind === 'mob' && f.glow && !s.fix.includes(4)) f.glow.rotation.z = Math.sin(t * 9) * .03;
+  }
+  if (race) {
+    const el = t - race.t0;
+    if (race.phase === 'count') {
+      const n = 3 - Math.floor(el);
+      if (n !== race.n && n > 0) { race.n = n; toast(`${n}…`); beep(440, .15, 'square', .05); }
+      if (el >= 3) { race.phase = 'run'; race.t0 = t; toast('Старт!'); beep(880, .3, 'square', .06); }
+    } else {
+      $('toast').innerHTML = `⏱ ${el.toFixed(2).replace('.', ',')} с из ${fmt(RACE_LIM)}`; $('toast').hidden = false; toastT = 2;
+      if (Math.hypot(p.x - 11, p.z - (TZ - 9)) < 1.8) { race = null; raceWin(el); }
+      else if (el > RACE_LIM) { race = null; beep(200, .4, 'sawtooth', .05, 100); toast('Не успели! Попробуйте ещё раз: бегите с Shift и обходите красные лужи.'); }
+    }
+  }
+  for (const o of ores) {
+    if (!o.g.visible) continue;
+    o.gem.rotation.y = t + o.id;
+    if (o.anim >= 0) { const v = 1 - (t - o.anim) * 2.5; if (v <= 0) o.g.visible = false; else { o.g.scale.setScalar(v); o.gem.position.y = 1.6 + (1 - v) * 2; } }
+  }
+  for (const tw of towers) {
+    const on = s.step >= 10 && s.step < 12 && tw.g.visible && tw.anim < 0;
+    tw.ch.visible = on;
+    if (on) { const a = tw.ch.geometry.attributes.position; a.setXYZ(0, tw.g.position.x, 9 + tw.g.position.y, tw.g.position.z); a.setXYZ(1, dragon.position.x, dragon.position.y, dragon.position.z); a.needsUpdate = true; }
+    if (tw.anim >= 0 && tw.g.visible) { tw.g.position.y = -(t - tw.anim) * 4; if (tw.g.position.y < -10) tw.g.visible = false; }
+  }
+  if (s.step === 10 && p.z > 475 && playing && !dlg) bossIntro();
+  if (s.step === 11 && s.towers.length < 4 && p.z > 473 && playing && !dlg) {
+    shotT -= dt;
+    if (shotT <= 0) {
+      shotT = 1.6 - s.towers.length * .22;
+      const o = orbs.find(q => !q.m.visible);
+      if (o) { o.m.position.copy(dragon.position); o.v.set(p.x, p.y + 1.2, p.z).sub(dragon.position).normalize().multiplyScalar(12); o.life = 4; o.m.visible = true; beep(180, .2, 'sawtooth', .035, 120); }
+    }
+  }
+  for (const o of orbs) {
+    if (!o.m.visible) continue;
+    if (s.step !== 11 || dlg) { o.m.visible = false; continue; }
+    o.life -= dt; o.m.position.addScaledVector(o.v, dt);
+    if (o.life <= 0) { o.m.visible = false; continue; }
+    if (Math.hypot(o.m.position.x - p.x, o.m.position.y - p.y - 1.1, o.m.position.z - p.z) < 1.2) { o.m.visible = false; hit(o.v); }
+  }
+
+  // взаимодействие
+  near = null;
+  if (playing && !dlg) {
+    let bd = 1e9;
+    for (const it of inter) {
+      if (it.off && it.off()) continue;
+      const d = Math.hypot(it.o.position.x - p.x, it.o.position.z - p.z);
+      if (d < it.r && d < bd) { bd = d; near = it; }
+    }
+  }
+  const vb = near ? (typeof near.verb === 'function' ? near.verb() : near.verb) : '';
+  const key = near ? vb + near.name : '';
+  if (key !== promptKey) {
+    promptKey = key;
+    if (near) {
+      $('prompt').innerHTML = `<kbd>E</kbd>${esc(vb)}: ${esc(near.name)}`;
+      $('act').textContent = vb === 'Поговорить' ? 'Говорить' : vb === 'Осмотреть' ? 'Смотреть' : vb.split(' ')[0];
+    }
+    $('prompt').hidden = !near; $('act').hidden = !near;
+  }
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').hidden = true; }
+}
+let saveT = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), .05);
+  update(dt, clock.elapsedTime);
+  if (playing && (saveT += dt) > 3) { saveT = 0; save(); }
+  if (HQ && composer) composer.render(); else renderer.render(scene, camera);
+}
+
+/* ---------- запуск ---------- */
+function apply(keepPos) {
+  setBridge(s.step >= 2, false);
+  placeCrawler();
+  crystals.forEach(c => {
+    const taken = s.got.includes(c.id) || s.bad.includes(c.id);
+    c.g.visible = !taken; c.anim = -1; c.g.scale.setScalar(1); c.gem.material = crystalMat;
+  });
+  gatePlanks.forEach(q => q.visible = s.step < 7);
+  placeAnchor();
+  ores.forEach(o => { o.g.visible = !(s.ore.includes(o.id) || s.oreBad.includes(o.id)); o.anim = -1; o.g.scale.setScalar(1); o.gem.material = oreMat; o.gem.position.y = 1.6; });
+  levers.forEach(l => setLever(l, s.levers.includes(l.id)));
+  doorG.visible = s.step < 10;
+  towers.forEach(tw => { tw.g.visible = !s.towers.includes(tw.id); tw.anim = -1; tw.g.position.y = 0; });
+  orbs.forEach(o => o.m.visible = false);
+  defeatT = -1;
+  placePing();
+  fixes.forEach(f => { setFix(f, s.fix.includes(f.id)); f.body.scale.setScalar(f.target); });
+  race = null;
+  if (keepPos) return;
+  runeFace.material = s.step >= 5 ? M(0xffb347, {emissive:0xa05a10}) : M(0x3a2f6b, {emissive:0x1a1440});
+  player.position.set(s.px, 0, s.pz);
+  if (blocked(s.px, s.pz)) player.position.set(0, 0, 16);
+  yaw = s.yaw || 0; faceT = yaw + Math.PI;
+  camT.set(player.position.x, ground(player.position.x, player.position.z) + 1.9, player.position.z);
+  lastPage = pageNow() * 100 + posNow(); hud(true);
+}
+function restore(d) {
+  s = Object.assign(JSON.parse(JSON.stringify(DEF)), d || {});
+  s.step = Math.max(0, Math.min(16, s.step | 0));
+  s.fix = Array.isArray(s.fix) ? s.fix.filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < 5 && a.indexOf(n) === i) : [];
+  s.got = Array.isArray(s.got) ? s.got.filter(n => crystals[n] && crystals[n].good) : [];
+  s.bad = Array.isArray(s.bad) ? s.bad.filter(n => crystals[n] && !crystals[n].good) : [];
+  s.trust = Math.max(0, Math.min(100, +s.trust || 0));
+  const ids = (a, arr, good) => Array.isArray(a) ? a.filter(n => arr[n] && (good === undefined || !!arr[n].good === good)) : [];
+  s.ore = ids(s.ore, ores, true); s.oreBad = ids(s.oreBad, ores, false); s.levers = ids(s.levers, levers); s.towers = ids(s.towers, towers);
+  if (typeof s.px !== 'number' || typeof s.pz !== 'number') { s.px = 0; s.pz = 16; }
+  apply();
+}
+function begin() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+  $('start').hidden = true; playing = true;
+  if (s.step === 0) toast('Поговорите со Старейшиной Индексом: он стоит на площади, над ним «!»');
+}
+function setHQ(v) {
+  HQ = v;
+  renderer.setPixelRatio(v ? Math.min(devicePixelRatio, 2) : 1);
+  if (v && !composer) composer = makeComposer();
+  resize();
+  grass.visible = v; motes.visible = v;
+  $('bHQ').textContent = 'Графика: ' + (v ? 'высокая' : 'быстрая');
+  try { localStorage.setItem('hranitel-hq', v ? '1' : '0'); } catch (e) {}
+}
+$('bHQ').addEventListener('click', () => setHQ(!HQ));
+addEventListener('keydown', e => { if (e.code === 'KeyG' && playing && !dlg) { setHQ(!HQ); toast('Графика: ' + (HQ ? 'высокая' : 'быстрая') + ' (клавиша G)'); } });
+setHQ(HQ);
+$('bStart').addEventListener('click', begin);
+$('bReset').addEventListener('click', () => { restore(DEF); save(); begin(); });
+
+function boot(d) {
+  let data = d && typeof d.step === 'number' ? d : null;
+  if (!data) { try { data = JSON.parse(localStorage.getItem('hranitel-v1') || 'null'); } catch (e) {} }
+  restore(data);
+  const cont = !!(data && data.step > 0);
+  $('bStart').textContent = cont ? 'Продолжить' : 'Начать';
+  $('bReset').hidden = !cont;
+  $('bStart').disabled = false;
+  $('loadMsg').textContent = cont ? 'Ваш прогресс сохранён в этом браузере.' : 'Мир готов.';
+  loop();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(snap);
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+}
+}
+</script>
+</body>
+</html>
