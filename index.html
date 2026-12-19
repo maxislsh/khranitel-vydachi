@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1a2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 :root{color-scheme:dark;--ink:#1d1a2b;--panel:rgba(29,26,43,.88);--crust:#ff8c42;--wheat:#ffd9a8;--fg:#fff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font:16px/1.5 Rubik,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--ink);color:var(--fg);font:16px/1.5 Rubik,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 button{font:inherit;cursor:pointer}
@@ -150,6 +150,7 @@ body.talking #joy{display:none!important}
 .mgCols button{font-size:14px;font-weight:500;text-align:left}
 .mgCols button.sel{border-color:var(--crust);background:rgba(255,140,66,.25)}
 .mgCols button.done{border-color:#2ea078;background:rgba(46,160,120,.25);opacity:.8}
+#dtm{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin:6px 0 8px;overflow:hidden}#dtm i{display:block;height:100%;background:var(--crust);transition:width .2s linear}
 #mgF{min-height:22px;margin-top:12px;font-size:14px}#mgF.good{color:#7be0b4}#mgF.bad{color:#ff9a8a}
 .shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .al .rew{display:block;font-style:normal;margin-top:4px;color:#ffd9a8;font-size:12px}
@@ -181,7 +182,7 @@ body.talking #joy{display:none!important}
  #toast{bottom:auto;top:calc(8px + env(safe-area-inset-top))}
 }
 @media (max-width:500px){ .card{padding:18px 18px} #start .card h1{font-size:32px;margin:4px 0 8px} #start .card>p:first-of-type{font-size:14px;line-height:1.4} .card .kick{font-size:13px} #start .keys li{font-size:13px} .btns{gap:8px} .btns button{min-height:42px;padding:8px 14px;font-size:15px} #start .btns #bStart{flex:1 0 100%} }
-@media (max-height:500px){ .card{padding:14px 20px} #start .card h1{font-size:28px;margin:2px 0 6px} #start .card>p:first-of-type,#start .keys{display:none} }
+@media (max-height:500px){ .card{padding:14px 20px} #start .card h1{font-size:28px;margin:2px 0 6px} #start .card>p:first-of-type,#start .keys{display:none} .btns{gap:6px} .btns button{min-height:36px;padding:5px 12px;font-size:14px} .chs{margin-top:8px} .chs button{min-height:30px;padding:2px 9px;font-size:13px} #start .kick{font-size:12px} }
 @media (prefers-reduced-motion:reduce){#rank.pulse{animation:none}}
 </style>
 </head>
@@ -212,6 +213,7 @@ body.talking #joy{display:none!important}
 <div id="dlg" class="panel" hidden>
  <div id="dname"></div>
  <div id="dtext"></div>
+ <div id="dtm" hidden><i></i></div>
  <div id="dch"></div>
  <button id="dnext">Далее ▸</button>
 </div>
@@ -235,7 +237,7 @@ body.talking #joy{display:none!important}
    <li class="touch-only">Оранжевая кнопка — говорить</li>
   </ul>
   <p id="loadMsg">Загружаем мир…</p>
-  <div class="btns"><button id="bStart" disabled>Начать</button><button id="bReset" class="ghost" hidden>Начать заново</button><button id="bHQ" class="ghost">Графика: высокая</button><button id="bMus" class="ghost">Музыка: вкл</button><button id="bVoice" class="ghost">Озвучка: выкл</button><button id="bLang" class="ghost">English</button></div>
+  <div class="btns"><button id="bStart" disabled>Начать</button><button id="bReset" class="ghost" hidden>Начать заново</button><button id="bHQ" class="ghost">Графика: высокая</button><button id="bMus" class="ghost">Музыка: вкл</button><button id="bVoice" class="ghost">Озвучка: выкл</button><button id="bLang" class="ghost">English</button><button id="bDiff" class="ghost">⚔</button></div>
   <div class="chs" id="chs"><span>Начать с главы:</span><button data-ch="1">1 · Лес</button><button data-ch="2">2 · Шахты</button><button data-ch="3">3 · Башня</button><button data-ch="4">4 · Библиотека</button><button data-ch="5">5 · Обсерватория</button><button data-ch="6">6 · Квартал</button><button data-ch="7">7 · Скрипторий</button></div>
  </div>
 </div>
@@ -301,6 +303,11 @@ const K = {}, joy = {x:0, y:0};
 
 /* ---------- звук ---------- */
 let AC = null;
+let HARD = false;
+{ let lastT = 0;
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastT < 350 && !e.target.closest('button,input,textarea,a')) e.preventDefault(); lastT = n; }, {passive:false});
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), {passive:false}); }
+try { HARD = localStorage.getItem('hranitel-hard') === '1'; } catch (e) {}
 function beep(f, d = .12, type = 'sine', v = .07, f2) {
   if (!AC) return;
   try {
@@ -1079,7 +1086,8 @@ function slowAt(x, z) {
   return 1;
 }
 let race = null;
-const RACE_LIM = 3.2;
+const RACE_LIM0 = 3.2;
+const raceLim = () => HARD ? 2.6 : RACE_LIM0;
 
 /* ---------- Глава 4: Библиотека ---------- */
 npc('schema', (EN ? "Librarian Schema" : 'Библиотекарь Схема'), {body:0x6b3fa0, hat:'wizard', hatC:0x2b2a6b, legs:0x2a2040}, 27, 33, -2.3);
@@ -2070,6 +2078,7 @@ const ACH = [
   ['jump', '🐸', 'Попрыгунчик', 'Bunny hop', 'Подпрыгните 100 раз', 'Jump 100 times'],
   ['night', '🌙', 'Ночной дозор', 'Night watch', 'Погуляйте по деревне ночью', 'Walk around the village at night'],
   ['ch7', '📜', 'Летописец', 'Chronicler', 'Пройдите главу 7 в Скриптории', 'Complete chapter 7 in the Scriptorium'],
+  ['hard', '⚔', 'Хардкор', 'Hardcore', 'Пройдите главу на сложном уровне', 'Complete a chapter on hard difficulty'],
   ['tour', '🗺', 'Турист', 'Tourist', 'Побывайте у всех мест с мини-карты', 'Visit every place on the mini-map']
 ];
 const achQ = [];
@@ -2110,7 +2119,7 @@ const LK = {
   gl:[['none', 'Нет', 'None'], ['round', 'Круглые', 'Round'], ['square', 'Квадратные', 'Square'], ['sun', 'Тёмные', 'Shades']],
   patch:[[0, 'Нет', 'No'], [1, 'Есть', 'Yes']],
   hat:[['none', 'Нет', 'None', ''], ['cap', 'Кепка', 'Cap', ''], ['fox', 'Лисьи ушки', 'Fox ears', 'egg:fox'], ['wizard', 'Колпак мага', 'Wizard hat', 'ch1'], ['miner', 'Каска шахтёра', 'Miner helmet', 'ch2'], ['crown', 'Корона', 'Crown', 'ch5'], ['top', 'Цилиндр', 'Top hat', 'clean'], ['laurel', 'Лавровый венок', 'Laurel wreath', 'ch7']],
-  cape:[[0xff8c42, 'Оранжевый', 'Orange', ''], ['none', 'Без плаща', 'None', ''], [0x3768d8, 'Синий', 'Blue', ''], [0x2ea078, 'Зелёный', 'Green', 'ch3'], [0xd0303a, 'Алый', 'Scarlet', 'nohit'], [0x2a2f6a, 'Звёздный', 'Starry', 'night'], [0xffc030, 'Золотой', 'Gold', 'tour']],
+  cape:[[0xff8c42, 'Оранжевый', 'Orange', ''], ['none', 'Без плаща', 'None', ''], [0x3768d8, 'Синий', 'Blue', ''], [0x2ea078, 'Зелёный', 'Green', 'ch3'], [0xd0303a, 'Алый', 'Scarlet', 'nohit'], [0x2a2f6a, 'Звёздный', 'Starry', 'night'], [0xffc030, 'Золотой', 'Gold', 'tour'], [0x15121e, 'Чёрный', 'Black', 'hard']],
   pet:[['none', 'Нет', 'None', ''], ['bot', 'Мини-Кроули', 'Mini Crawly', 'race'], ['dragon', 'Дракончик', 'Baby dragon', 'eggs'], ['orb', 'Огонёк Оракула', 'Oracle wisp', 'ch6']]
 };
 const PRESETS = {
@@ -2298,7 +2307,10 @@ function mgOpen(title, intro, body) {
   mgWas = playing; playing = false; $('mg').hidden = false;
 }
 function mgClose(win) { const g = mg; mg = null; $('mg').hidden = true; playing = mgWas; if (g && win) g.done(); }
-function mgFail(txt) { s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - 2); hud(true); beep(220, .2, 'sawtooth', .05, 140); $('mgF').innerHTML = '✘ ' + txt; $('mgF').className = 'bad'; const c = $('mg').querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function mgFail(txt) {
+  if (mg) mg.miss = (mg.miss | 0) + 1;
+  if (HARD && mg && mg.miss >= 3) { const g = mg; mgClose(false); toast(EN ? '3 mistakes: the mini-game starts over.' : '3 ошибки: мини-игра начинается заново.'); s.trust = Math.max(0, s.trust - 10); hud(true); if (s.trust <= 0) return hardFail(); return setTimeout(() => (g.type === 'sort' ? sortGame : matchGame)(g.o, g.done), 1200); }
+  s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - 2); hud(true); beep(220, .2, 'sawtooth', .05, 140); $('mgF').innerHTML = '✘ ' + txt; $('mgF').className = 'bad'; const c = $('mg').querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
 function mgOk(txt) { beep(760, .12, 'triangle', .05, 1100); $('mgF').innerHTML = '✔ ' + txt; $('mgF').className = 'good'; }
 function sortGame(o, done) {
   mg = {type:'sort', o, i:0, done};
@@ -2442,7 +2454,7 @@ function dayUpdate(dt, zone) {
   const glow = Math.max(n, dk * .6);
   lampBulbs.forEach(b => b.material.emissiveIntensity = .2 + glow * 3);
   if (zone !== 0) { dnPrev = -1; return; }
-  if (n > .6) ach('night');
+  if (n > .6 && playing) ach('night');
   const key = Math.round(n * 200) * 1000 + Math.round(dk * 200);
   if (key === dnPrev) return;
   dnPrev = key;
@@ -2490,7 +2502,7 @@ function quest() {
     case 12: return (EN ? "Find <b>Engineer Ping</b> at the Speed Tower to the west" : 'Найдите <b>инженера Пинга</b> у Башни Скорости на западе');
     case 13: return player.position.z < -300 ? (EN ? `Lighten the tower: <b>${s.fix.filter(n => n < 3).length} of 3</b> heavy loads` : `Разгрузите башню: <b>${s.fix.filter(n => n < 3).length} из 3</b> тяжёлых грузов`) : (EN ? "Enter the <b>Speed Tower</b> to the west" : 'Войдите в <b>Башню Скорости</b> на западе');
     case 14: return (EN ? `Fix the shop window and the phone: <b>${s.fix.filter(n => n >= 3).length} of 2</b>` : `Почините витрину и телефон: <b>${s.fix.filter(n => n >= 3).length} из 2</b>`);
-    case 15: return (EN ? "Run the <b>load race</b>: from \"Start\" to \"Finish\" in 3 seconds" : 'Пройдите <b>забег загрузки</b>: от «Старта» до «Финиша» за 3 секунды');
+    case 15: return (EN ? `Run the <b>load race</b>: from "Start" to "Finish" in ${fmt(raceLim())} seconds` : `Пройдите <b>забег загрузки</b>: от «Старта» до «Финиша» за ${fmt(raceLim())} с`);
     case 16: return (EN ? "Find <b>Librarian Schema</b> at the Library behind the mill" : 'Найдите <b>библиотекаря Схему</b> у Библиотеки за мельницей');
     case 17: return player.position.x > 300 ? (EN ? `Deal with the doubles in the Hall of Mirrors: <b>${s.mir.length} of 4</b>` : `Разберитесь с двойниками в Зале Зеркал: <b>${s.mir.length} из 4</b>`) : (EN ? "Enter the <b>Library</b> behind the mill" : 'Войдите в <b>Библиотеку</b> за мельницей');
     case 18: return (EN ? `Choose honest markup seals: <b>${s.stamps.length} of 4</b>` : `Выберите честные печати разметки: <b>${s.stamps.length} из 4</b>`);
@@ -2562,6 +2574,8 @@ function show() {
   say(L.s, $('dtext').innerHTML);
   document.body.classList.add('talking');
   const ch = $('dch'); ch.innerHTML = '';
+  if (L.q && !L._sh) { L.q = L.q.slice().sort(() => Math.random() - .5); L._sh = 1; }
+  dlg.qT = L.q && HARD ? 25 : 0; $('dtm').hidden = !dlg.qT;
   if (L.q) {
     L.q.forEach((c, k) => {
       const b = document.createElement('button');
@@ -2574,12 +2588,27 @@ function show() {
   } else $('dnext').hidden = false;
   beep(660, .05, 'square', .025);
 }
+function qTimeout() {
+  const L = dlg.lines[dlg.i];
+  s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - 15); beep(220, .25, 'sawtooth', .05, 140); hud(true);
+  if (s.trust <= 0) return hardFail();
+  dlg.lines.splice(dlg.i + 1, 0, {s:L.s, t:(EN ? '⏱ Time is up! Trust −15. Try again.' : '⏱ Время вышло! Доверие −15. Попробуйте ещё раз.')}, L);
+  dlg.lines[dlg.i] = {s:L.s, t:L.t}; dlg.i++; show();
+}
+function hardFail() {
+  dlg = null; $('dlg').hidden = true; hush(); document.body.classList.remove('talking');
+  if (typeof mg !== 'undefined' && mg) mgClose(false);
+  const keep = {ach:s.ach, jumps:s.jumps, seen:s.seen, eggs:s.eggs, fox:s.fox, orphan:s.orphan};
+  restore(Object.assign(chapterState(chIdx() + 1), keep)); save();
+  beep(110, .8, 'sawtooth', .06, 60);
+  toast(EN ? '⚠ Search engine penalty! Trust fell to zero. The chapter starts over.' : '⚠ Поисковик наложил фильтр! Доверие упало до нуля. Глава начинается заново.');
+}
 function choose(k) {
   const L = dlg.lines[dlg.i], c = L.q[k];
   if (!c) return;
   const add = [{s:L.s, t:(c.ok ? '✔ ' : '✘ ') + c.r}];
   if (c.ok) { if (L.set) L.set(c); beep(700, .18, 'triangle', .07, 1050); }
-  else { s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - 5); add.push(L); beep(220, .25, 'sawtooth', .05, 140); hud(true); }
+  else { s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - (HARD ? 15 : 5)); add.push(L); beep(220, .25, 'sawtooth', .05, 140); hud(true); if (HARD && s.trust <= 0) return hardFail(); }
   dlg.lines.splice(dlg.i + 1, 0, ...add);
   next();
 }
@@ -2777,10 +2806,10 @@ function talkAnchor() {
   if (s.step === 8) return talk([
     {s:AN, t:(EN ? "Great ore! Now what matters is <b>how</b> people link to you." : 'Отличная руда! Теперь важно, <b>как</b> на тебя ссылаются.')},
     {s:AN, t:(EN ? "The text a link sits on is called the <b>anchor</b>. From it the search engine learns what the linked page is about." : 'Текст, на котором стоит ссылка, называется <b>анкор</b>. По нему поисковик понимает, о чём страница, куда ведёт ссылка.')},
-    {s:AN, t:(EN ? "The newspaper is writing an article about us. Which anchor is better?" : 'Газета пишет о нас статью. Какой анкор лучше?'), q:[
-      {t:(EN ? "buy bread cheap affordable" : 'купить хлеб дёшево недорого'), r:(EN ? "If all links use the same commercial phrase, it looks like manipulation. Search engines notice that." : 'Если все ссылки стоят на одном коммерческом запросе, это выглядит как накрутка. Поисковик такое замечает.')},
-      {t:(EN ? "here" : 'здесь'), r:(EN ? "Not harmful, but it says nothing about the page. It's better when link text describes where it leads." : 'Не вредно, но ничего не говорит о странице. Лучше, когда текст ссылки описывает, куда она ведёт.')},
-      {t:(EN ? "The Mill Bakery, where they bake sourdough bread" : 'Пекарня у Мельницы, где пекут хлеб на закваске'), ok:1, r:(EN ? "Yes! A natural anchor: the name and a description. Varied, natural anchors are a sign of honest links." : 'Да! Естественный анкор: название и описание. Разнообразные живые анкоры — признак честных ссылок.')}
+    {s:AN, t:(EN ? "Anchors with a key phrase, like \"sourdough bread\", do help a page rank for it. The question is the proportion. Which set of 100 links to the bakery looks right?" : 'Анкоры с ключевой фразой, например «хлеб на закваске», правда помогают странице по этому запросу. Вопрос в пропорции. Какой набор из 100 ссылок на пекарню выглядит правильно?'), q:[
+      {t:(EN ? "All 100 with the anchor \"buy bread cheap\": commercial keys work best" : 'Все 100 с анкором «купить хлеб недорого»: коммерческий ключ работает лучше всего'), r:(EN ? "One commercial key works, but 100 identical ones look like manipulation. Search engines filter for over-optimized anchors (Google Penguin, Yandex Minusinsk)." : 'Один коммерческий ключ работает, а сто одинаковых выглядят как накрутка. За переоптимизированные анкоры поисковики накладывают фильтры (в Google — Пингвин, в Яндексе — Минусинск).')},
+      {t:(EN ? "A mix: mostly the brand and site address, some key phrases (\"sourdough bread\", \"custom cakes\") and natural ones like \"on their site\"" : 'Микс: больше всего бренд и адрес сайта, часть с ключами («хлеб на закваске», «торты на заказ») и естественные вроде «на их сайте»'), ok:1, r:(EN ? "Yes! Key-phrase anchors do work, but in moderation. A profile built on the brand and natural phrases looks like real links and withstands filters." : 'Да! Анкоры с ключами работают, но в меру. Профиль, где основа — бренд и естественные фразы, выглядит как настоящие ссылки и не попадает под фильтры.')},
+      {t:(EN ? "Only \"here\" and \"link\", so as not to arouse suspicion" : 'Только «здесь» и «тут», чтобы не вызывать подозрений'), r:(EN ? "That's safe, but it wastes the anchor: it tells the search engine nothing about the page." : 'Это безопасно, но анкор пропадает зря: он ничего не говорит поисковику о странице.')}
     ]},
     {s:AN, t:(EN ? "The forum links to us with a nofollow tag. Is that bad?" : 'Форум ставит ссылку с пометкой nofollow. Это плохо?'), q:[
       {t:(EN ? "Yes, such a link is useless" : 'Да, такая ссылка бесполезна'), r:(EN ? "Not quite. Nofollow passes little weight, but it brings real people. A natural profile always has such links." : 'Не совсем. Nofollow передаёт мало веса, но приводит живых людей. В естественном профиле такие ссылки всегда есть.')},
@@ -2847,7 +2876,7 @@ function towerAct(tw) {
 }
 function hit(v) {
   if (s.step === 11) s.hit11 = 1;
-  s.trust = Math.max(0, s.trust - 5); beep(150, .3, 'square', .06, 80);
+  s.trust = Math.max(0, s.trust - (HARD ? 10 : 5)); beep(150, .3, 'square', .06, 80);
   const d = v.clone().setY(0).normalize(), p = player.position, nx = p.x + d.x * 2.5, nz = p.z + d.z * 2.5;
   if (!blocked(nx, nz)) { p.x = nx; p.z = nz; }
   if (s.trust <= 0) { s.trust = 50; if (p.x > 300) tp(LX, 19, 0); else tp(0, 476, Math.PI); toast((EN ? "Search engine penalty! Too much spam. Trust restored to 50, try again." : 'Фильтр поисковика! Слишком много спама. Доверие восстановлено до 50, попробуйте ещё раз.')); }
@@ -3170,7 +3199,7 @@ function interact() {
 }
 
 function showEnd(ch) {
-  ach('ch' + ch); if (!s.errs[ch - 1]) ach('clean');
+  ach('ch' + ch); if (!s.errs[ch - 1]) ach('clean'); if (HARD) ach('hard');
   if (ch === 7) {
     $('endKick').textContent = (EN ? "Chapter 7 complete" : 'Глава 7 пройдена'); $('endH').textContent = (EN ? "Chronicler of the SERP" : 'Летописец Выдачи');
     $('endBody').innerHTML = (EN ? `<p>The bakery blog brings readers who become customers: articles answer real questions, the scribes made peace, the old books shine again, and topics are linked into a cluster.</p>
@@ -3437,7 +3466,7 @@ function update(dt, t) {
   }
   runeMark.visible = s.step === 4;
   runeMark.position.y = 4.9 + Math.sin(t * 3) * .15;
-  const tg = target();
+  const tg = HARD ? null : target();
   beacon.visible = !!tg && playing && !finaleCam;
   if (tg) { beacon.position.set(tg.position.x, tg.position.y + 30, tg.position.z); beacon.material.opacity = .2 + Math.sin(t * 2.5) * .07; }
 
@@ -3484,9 +3513,9 @@ function update(dt, t) {
       if (n !== race.n && n > 0) { race.n = n; toast(`${n}…`); beep(440, .15, 'square', .05); }
       if (el >= 3) { race.phase = 'run'; race.t0 = t; toast((EN ? "Go!" : 'Старт!')); beep(880, .3, 'square', .06); }
     } else {
-      $('toast').innerHTML = (EN ? `⏱ ${el.toFixed(2).replace('.', ',')} s of ${fmt(RACE_LIM)}` : `⏱ ${el.toFixed(2).replace('.', ',')} с из ${fmt(RACE_LIM)}`); $('toast').hidden = false; toastT = 2;
+      $('toast').innerHTML = (EN ? `⏱ ${el.toFixed(2).replace('.', ',')} s of ${fmt(raceLim())}` : `⏱ ${el.toFixed(2).replace('.', ',')} с из ${fmt(raceLim())}`); $('toast').hidden = false; toastT = 2;
       if (Math.hypot(p.x - 11, p.z - (TZ - 9)) < 1.8) { race = null; raceWin(el); }
-      else if (el > RACE_LIM) { race = null; beep(200, .4, 'sawtooth', .05, 100); toast((EN ? "Too slow! Try again: sprint with Shift and avoid the red puddles." : 'Не успели! Попробуйте ещё раз: бегите с Shift и обходите красные лужи.')); }
+      else if (el > raceLim()) { race = null; beep(200, .4, 'sawtooth', .05, 100); toast((EN ? "Too slow! Try again: sprint with Shift and avoid the red puddles." : 'Не успели! Попробуйте ещё раз: бегите с Shift и обходите красные лужи.')); }
     }
   }
   for (const o of ores) {
@@ -3504,7 +3533,7 @@ function update(dt, t) {
   if (s.step === 11 && s.towers.length < 4 && p.z > 473 && playing && !dlg) {
     shotT -= dt;
     if (shotT <= 0) {
-      shotT = 1.6 - s.towers.length * .22;
+      shotT = (1.6 - s.towers.length * .22) * (HARD ? .6 : 1);
       const o = orbs.find(q => !q.m.visible);
       if (o) { o.m.position.copy(dragon.position); o.v.set(p.x, p.y + 1.2, p.z).sub(dragon.position).normalize().multiplyScalar(12); o.life = 4; o.m.visible = true; beep(180, .2, 'sawtooth', .035, 120); }
     }
@@ -3569,6 +3598,7 @@ function update(dt, t) {
   bigPin.visible = s.step >= 22;
   bigPin.userData.rate.visible = s.step >= 23;
   bigPin.position.y = .2 + Math.sin(t * 2) * .2;
+  if (dlg && dlg.qT > 0 && !document.hidden) { dlg.qT -= dt; $('dtm').firstChild.style.width = Math.max(0, dlg.qT / 25 * 100) + '%'; if (dlg.qT <= 0) qTimeout(); }
   // стрелка к цели
   if (tg && playing) {
     const dx = tg.position.x - p.x, dz = tg.position.z - p.z, dd = Math.hypot(dx, dz);
@@ -3669,7 +3699,7 @@ const LESSONS = [
   [5, 'Title', (EN ? "A short, clear title up to about 60 characters, with the main words near the start." : 'Короткий понятный заголовок примерно до 60 символов, главные слова ближе к началу.')],
   [5, 'Meta description', (EN ? "Descriptions are written for people: benefits, specifics, an invitation. They affect the click-through rate (CTR)." : 'Описание пишут для людей: польза, конкретика, приглашение. Оно влияет на кликабельность (CTR).')],
   [8, (EN ? "External links" : 'Внешние ссылки'), (EN ? "Links from authoritative topical sites beat thousands of junk ones. Paid networks (PBN) and link blasts are dangerous." : 'Ссылки с авторитетных тематических сайтов ценнее тысяч мусорных. Покупные сети (PBN) и прогоны опасны.')],
-  [9, (EN ? "Anchors and nofollow" : 'Анкоры и nofollow'), (EN ? "Anchors should be natural and varied. Nofollow links are a normal part of a link profile." : 'Анкоры должны быть естественными и разными. Nofollow-ссылки — нормальная часть ссылочного профиля.')],
+  [9, (EN ? "Anchors and nofollow" : 'Анкоры и nofollow'), (EN ? "Key-phrase anchors help, but in moderation: the base of the profile is the brand, the URL and natural phrases. A hundred identical commercial anchors signal manipulation. Nofollow links are a normal part of a profile." : 'Анкоры с ключами помогают, но в меру: основа профиля — бренд, адрес сайта и естественные фразы. Сотня одинаковых коммерческих анкоров — признак накрутки. Nofollow-ссылки — нормальная часть профиля.')],
   [10, (EN ? "Internal linking" : 'Перелинковка'), (EN ? "Links between your own pages lead people onward and show the robot the important sections." : 'Ссылки между своими страницами ведут людей дальше и показывают роботу важные разделы.')],
   [12, (EN ? "Disavowing links" : 'Отклонение ссылок'), (EN ? "Disavow asks the search engine to ignore obvious junk. The best links can't be bought: they're earned by being useful." : 'Disavow просит поисковик не учитывать явный мусор. Лучшие ссылки нельзя купить: их ставят за пользу.')],
   [14, (EN ? "Load speed" : 'Скорость загрузки'), (EN ? "Compress images (WebP or AVIF, right size, lazy), defer scripts (defer, async), turn on cache and CDN." : 'Сжимай картинки (WebP или AVIF, нужный размер, lazy), откладывай скрипты (defer, async), включай кэш и CDN.')],
@@ -3765,6 +3795,12 @@ $('bHQ').addEventListener('click', () => setHQ(!HQ));
 addEventListener('keydown', e => { if (e.code === 'KeyG' && playing && !dlg) { setHQ(!HQ); toast((EN ? "Graphics: " : 'Графика: ') + (HQ ? (EN ? "high" : 'высокая') : (EN ? "fast" : 'быстрая')) + (EN ? " (G key)" : ' (клавиша G)')); } });
 setHQ(HQ);
 $('bStart').addEventListener('click', begin);
+function setDiff(v) {
+  HARD = v; try { localStorage.setItem('hranitel-hard', v ? '1' : '0'); } catch (e) {}
+  $('bDiff').textContent = (EN ? 'Difficulty: ' : 'Сложность: ') + (v ? (EN ? 'hard ⚔' : 'сложная ⚔') : (EN ? 'normal' : 'обычная'));
+}
+$('bDiff').addEventListener('click', () => { setDiff(!HARD); toast(HARD ? (EN ? 'Hard mode: no arrow to the target, a timer on questions, wrong answers cost −15 trust, and at zero trust the chapter starts over.' : 'Сложный режим: нет стрелки к цели, таймер на вопросы, ошибка стоит −15 доверия, а при нуле глава начинается заново.') : (EN ? 'Normal mode' : 'Обычный режим')); });
+setDiff(HARD);
 $('bLang').addEventListener('click', () => { try { localStorage.setItem('hranitel-lang', EN ? 'ru' : 'en'); } catch (e) {} location.reload(); });
 function chapterState(ch) {
   const d = JSON.parse(JSON.stringify(DEF));
