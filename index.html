@@ -139,6 +139,33 @@ body.talking #joy{display:none!important}
 .al i{display:block;font-style:normal;font-size:28px;line-height:1.2}
 .al b{display:block;color:var(--crust);font-family:'Russo One',sans-serif;font-weight:400;font-size:14px;margin:2px 0}
 .al .no{opacity:.38;filter:grayscale(1)}
+#mg{z-index:7}#mg .card{position:relative}
+#mgX{position:absolute;right:12px;top:10px;margin:0}
+.mgp{font-size:13px;opacity:.7}
+.mgItem{margin:10px 0 14px;padding:16px;border-radius:12px;background:#fbf3e4;color:#1d1a2b;font:600 clamp(15px,3.6vw,20px) monospace;text-align:center;word-break:break-all;min-height:58px}
+.mgBins{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.mgBins button,.mgCols button{min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--fg);font-size:15px;font-weight:600;padding:8px 10px}
+.mgBins button:active{transform:scale(.97)}
+.mgCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mgCols>div{display:flex;flex-direction:column;gap:8px}
+.mgCols button{font-size:14px;font-weight:500;text-align:left}
+.mgCols button.sel{border-color:var(--crust);background:rgba(255,140,66,.25)}
+.mgCols button.done{border-color:#2ea078;background:rgba(46,160,120,.25);opacity:.8}
+#mgF{min-height:22px;margin-top:12px;font-size:14px}#mgF.good{color:#7be0b4}#mgF.bad{color:#ff9a8a}
+.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.al .rew{display:block;font-style:normal;margin-top:4px;color:#ffd9a8;font-size:12px}
+#ward{position:fixed;inset:0;pointer-events:none;z-index:6}
+.wp{pointer-events:auto;position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 20px));overflow:auto;padding:12px 16px}
+.wh{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-12px;background:inherit;padding-top:2px}
+.wh b{font:22px 'Russo One',sans-serif;color:var(--crust)}
+.wh .qbtn{margin:0;background:var(--crust);color:var(--ink);border:0;font-weight:700}
+.wr{margin:10px 0 4px}.wr>b{display:block;font-size:13px;opacity:.75;margin-bottom:6px;font-weight:500}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.3);margin:0 6px 6px 0;padding:0;vertical-align:middle}
+.sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--crust)}
+.ch{min-height:32px;padding:4px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--fg);margin:0 6px 6px 0;font-size:13px}
+.ch.on{border-color:var(--crust);background:rgba(255,140,66,.25)}.ch.lk{opacity:.45}
+.ch .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;font-style:normal}
+.wnote{font-size:12px;opacity:.65;margin:8px 0 0}
+@media (max-width:600px) and (min-height:501px){ .wp{top:auto;height:48vh;width:auto;left:calc(10px + env(safe-area-inset-left))} }
 @media (pointer:coarse), (max-width:700px), (max-height:500px){ #mm{left:calc(8px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));width:92px;height:92px} }
 .ov{padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 @media (pointer:coarse), (max-width:700px), (max-height:500px){
@@ -176,7 +203,7 @@ body.talking #joy{display:none!important}
  <p id="qtext">Поговорите со Старейшиной Индексом</p>
  <div id="nav" hidden><svg id="arw" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L17 18 L10 13 L3 18 Z" fill="#ff8c42"/></svg><span id="dist"></span></div>
  <div class="hint">WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика · M — музыка · V — озвучка · пробел — прыжок</div>
- <button id="bJ" class="qbtn">Журнал знаний · J</button> <button id="bA" class="qbtn">🏆 · K</button>
+ <button id="bJ" class="qbtn">Журнал знаний · J</button> <button id="bA" class="qbtn">🏆 · K</button> <button id="bW" class="qbtn">👕 · O</button>
 </div>
 
 <button id="prompt" class="panel" hidden></button>
@@ -194,7 +221,7 @@ body.talking #joy{display:none!important}
 
 <div id="start" class="ov">
  <div class="card panel">
-  <div class="kick">Шесть глав · Лес, Шахты, Башня, Библиотека, Обсерватория и Торговый квартал</div>
+  <div class="kick">Семь глав · Лес, Шахты, Башня, Библиотека, Обсерватория, Квартал и Скрипторий</div>
   <h1>Хранитель Выдачи</h1>
   <p>В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки, выведите пекарню на карту в Обсерватории и откройте интернет-лавку в Торговом квартале.</p>
   <ul class="keys">
@@ -209,10 +236,12 @@ body.talking #joy{display:none!important}
   </ul>
   <p id="loadMsg">Загружаем мир…</p>
   <div class="btns"><button id="bStart" disabled>Начать</button><button id="bReset" class="ghost" hidden>Начать заново</button><button id="bHQ" class="ghost">Графика: высокая</button><button id="bMus" class="ghost">Музыка: вкл</button><button id="bVoice" class="ghost">Озвучка: выкл</button><button id="bLang" class="ghost">English</button></div>
-  <div class="chs" id="chs"><span>Начать с главы:</span><button data-ch="1">1 · Лес</button><button data-ch="2">2 · Шахты</button><button data-ch="3">3 · Башня</button><button data-ch="4">4 · Библиотека</button><button data-ch="5">5 · Обсерватория</button><button data-ch="6">6 · Квартал</button></div>
+  <div class="chs" id="chs"><span>Начать с главы:</span><button data-ch="1">1 · Лес</button><button data-ch="2">2 · Шахты</button><button data-ch="3">3 · Башня</button><button data-ch="4">4 · Библиотека</button><button data-ch="5">5 · Обсерватория</button><button data-ch="6">6 · Квартал</button><button data-ch="7">7 · Скрипторий</button></div>
  </div>
 </div>
 
+<div id="ward" hidden><div class="wp panel"><div class="wh"><b id="wH"></b><button id="bWClose" class="qbtn"></button></div><div id="wList"></div></div></div>
+<div id="mg" class="ov" hidden><div class="card panel"><div class="kick" id="mgK"></div><h1 id="mgH" style="font-size:clamp(24px,5vw,34px)"></h1><p id="mgI"></p><div id="mgB"></div><div id="mgF"></div><button id="mgX" class="qbtn">✕</button></div></div>
 <div id="achv" class="ov" hidden>
  <div class="card panel">
   <div class="kick">Достижения</div>
@@ -250,7 +279,7 @@ body.talking #joy{display:none!important}
 <script>
 const EN = (() => { try { const v = localStorage.getItem('hranitel-lang'); if (v) return v === 'en'; } catch (e) {} return !/^(ru|uk|be|kk)/i.test(navigator.language || 'ru'); })();
 if (EN) {
-  const D = {"Пекарня у Мельницы · место в выдаче": "The Mill Bakery · search position", "стр.": "page", "позиция 97": "position 97", "Доверие поисковика:": "Search engine trust:", "Загрузка сайта:": "Site load time:", "9,8 с": "9.8 s", "Задание": "Quest", "Поговорите со Старейшиной Индексом": "Talk to Elder Index", "WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика · M — музыка · V — озвучка · пробел — прыжок": "WASD — walk · Shift — run · mouse — camera · E — action · G — graphics · M — music · V — voice · space — jump", "Журнал знаний · J": "Knowledge journal · J", "Достижения": "Achievements", "Коллекция значков": "Badge collection", "Далее ▸": "Next ▸", "Говорить": "Talk", "Шесть глав · Лес, Шахты, Башня, Библиотека, Обсерватория и Торговый квартал": "Six chapters · Forest, Mines, Tower, Library, Observatory and Market Quarter", "Хранитель Выдачи": "Keeper of the SERP", "В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки, выведите пекарню на карту в Обсерватории и откройте интернет-лавку в Торговом квартале.": "In the Internet Kingdom every site is a town, and the search results decide who prospers. Your village, the Mill Bakery, fell from page one to page ten. Fix the bridge, gather keywords and bring it back to the top, defeat the Spam Dragon in the Link Mines, speed up the site in the Speed Tower, chase the doubles out of the Library, put the bakery on the map in the Observatory and open an online shop in the Market Quarter.", "или стрелки — идти": "or arrows — walk", "— бежать": "— run", "Тяните мышью — вращать камеру": "Drag with the mouse — rotate camera", "— говорить, брать": "— talk, pick up", "Пробел — прыжок или действие рядом с целью": "Space — jump, or act next to a target", "Коснитесь слева и ведите пальцем — идти": "Touch the left side and slide — walk", "Проведите справа — камера": "Swipe on the right — camera", "Оранжевая кнопка — говорить": "Orange button — talk", "Загружаем мир…": "Loading the world…", "Начать": "Start", "Начать заново": "Restart", "Графика: высокая": "Graphics: high", "Музыка: вкл": "Music: on", "Озвучка: выкл": "Voice: off", "English": "Русский", "Начать с главы:": "Start from chapter:", "1 · Лес": "1 · Forest", "2 · Шахты": "2 · Mines", "3 · Башня": "3 · Tower", "4 · Библиотека": "4 · Library", "5 · Обсерватория": "5 · Observatory", "6 · Квартал": "6 · Market", "Журнал Хранителя": "Keeper's Journal", "Что вы узнали о SEO": "What you learned about SEO", "Закрыть": "Close", "Глава 1 пройдена": "Chapter 1 complete", "Снова на первой странице": "Back on page one", "Гулять дальше": "Keep exploring"};
+  const D = {"Пекарня у Мельницы · место в выдаче": "The Mill Bakery · search position", "стр.": "page", "позиция 97": "position 97", "Доверие поисковика:": "Search engine trust:", "Загрузка сайта:": "Site load time:", "9,8 с": "9.8 s", "Задание": "Quest", "Поговорите со Старейшиной Индексом": "Talk to Elder Index", "WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика · M — музыка · V — озвучка · пробел — прыжок": "WASD — walk · Shift — run · mouse — camera · E — action · G — graphics · M — music · V — voice · space — jump", "Журнал знаний · J": "Knowledge journal · J", "Достижения": "Achievements", "Коллекция значков": "Badge collection", "Далее ▸": "Next ▸", "Говорить": "Talk", "Семь глав · Лес, Шахты, Башня, Библиотека, Обсерватория, Квартал и Скрипторий": "Seven chapters · Forest, Mines, Tower, Library, Observatory, Market and Scriptorium", "Хранитель Выдачи": "Keeper of the SERP", "В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки, выведите пекарню на карту в Обсерватории и откройте интернет-лавку в Торговом квартале.": "In the Internet Kingdom every site is a town, and the search results decide who prospers. Your village, the Mill Bakery, fell from page one to page ten. Fix the bridge, gather keywords and bring it back to the top, defeat the Spam Dragon in the Link Mines, speed up the site in the Speed Tower, chase the doubles out of the Library, put the bakery on the map in the Observatory and open an online shop in the Market Quarter.", "или стрелки — идти": "or arrows — walk", "— бежать": "— run", "Тяните мышью — вращать камеру": "Drag with the mouse — rotate camera", "— говорить, брать": "— talk, pick up", "Пробел — прыжок или действие рядом с целью": "Space — jump, or act next to a target", "Коснитесь слева и ведите пальцем — идти": "Touch the left side and slide — walk", "Проведите справа — камера": "Swipe on the right — camera", "Оранжевая кнопка — говорить": "Orange button — talk", "Загружаем мир…": "Loading the world…", "Начать": "Start", "Начать заново": "Restart", "Графика: высокая": "Graphics: high", "Музыка: вкл": "Music: on", "Озвучка: выкл": "Voice: off", "English": "Русский", "Начать с главы:": "Start from chapter:", "1 · Лес": "1 · Forest", "2 · Шахты": "2 · Mines", "3 · Башня": "3 · Tower", "4 · Библиотека": "4 · Library", "5 · Обсерватория": "5 · Observatory", "6 · Квартал": "6 · Market", "7 · Скрипторий": "7 · Scriptorium", "Журнал Хранителя": "Keeper's Journal", "Что вы узнали о SEO": "What you learned about SEO", "Закрыть": "Close", "Глава 1 пройдена": "Chapter 1 complete", "Снова на первой странице": "Back on page one", "Гулять дальше": "Keep exploring"};
   document.documentElement.lang = 'en'; document.title = 'Keeper of the SERP';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const ns = []; while (w.nextNode()) ns.push(w.currentNode);
@@ -265,7 +294,7 @@ if (!window.THREE) {
 } else {
 
 /* ---------- состояние ---------- */
-const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[], nap:[], rev:[], gsc:[], eggs:[], fox:0, orphan:0, ach:[], jumps:0, errs:[0, 0, 0, 0, 0, 0], seen:[], hit11:0, flt:[], orc:[], trv:[], oi:0};
+const DEF = {mir:[], stamps:[], stampsBad:[], eeat:[], fix:[], step:0, got:[], bad:[], trust:100, title:'', desc:'', px:0, pz:16, yaw:0, ore:[], oreBad:[], levers:[], towers:[], nap:[], rev:[], gsc:[], eggs:[], fox:0, orphan:0, ach:[], jumps:0, errs:[0, 0, 0, 0, 0, 0, 0], seen:[], hit11:0, flt:[], orc:[], trv:[], oi:0, bk:[]};
 let s = JSON.parse(JSON.stringify(DEF));
 let playing = false, dlg = null, near = null, yaw = 0, pitch = 0.42, dist = 8, faceT = Math.PI, walkT = 0, lastPage = 1097;
 const K = {}, joy = {x:0, y:0};
@@ -370,7 +399,7 @@ const RZ = -18;
 function segD(x, z, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * k, z - az - dz * k); }
 function isPath(x, z) {
   const dr = Math.abs(z - RZ);
-  return (Math.abs(x) < 1.7 && z > -62 && z < 12 && dr > 6) || (Math.abs(z - 5) < 1.5 && x > 0 && x < 44) || Math.hypot(x, z - 8) < 6 || segD(x, z, -6, 6, -68, -25) < 1.5 || segD(x, z, 8, 12, 30, 37) < 1.5 || segD(x, z, -4, 16, -35, 34) < 1.5 || segD(x, z, -2, 20, -12, 41) < 1.5 || Math.hypot(x + 12, z - 52) < 11.5;
+  return (Math.abs(x) < 1.7 && z > -62 && z < 12 && dr > 6) || (Math.abs(z - 5) < 1.5 && x > 0 && x < 44) || Math.hypot(x, z - 8) < 6 || segD(x, z, -6, 6, -68, -25) < 1.5 || segD(x, z, 8, 12, 30, 37) < 1.5 || segD(x, z, -4, 16, -35, 34) < 1.5 || segD(x, z, -2, 20, -12, 41) < 1.5 || Math.hypot(x + 12, z - 52) < 11.5 || segD(x, z, 2, -25, 30, -27) < 1.4 || Math.hypot(x - 35, z + 30) < 6;
 }
 function H(x, z) {
   let y = Math.sin(x * .05) * 1.2 + Math.cos(z * .07) + Math.sin((x + z) * .11) * .5;
@@ -492,6 +521,7 @@ const crystalsData = [
     if (segD(x, z, -4, 16, -35, 34) < 3.5 || Math.hypot(x + 42, z - 34) < 10) return false;
     if (Math.hypot(x - 50, z + 42) < 12 || segD(x, z, 4, -40, 46, -40) < 2.6 || Math.hypot(x - 22, z - 56) < 9) return false;
     if (Math.hypot(x + 12, z - 52) < 15 || segD(x, z, -2, 20, -12, 41) < 3.5) return false;
+    if (Math.hypot(x - 38, z + 32) < 12 || segD(x, z, 2, -25, 30, -27) < 3.5) return false;
     for (const q of FOXS) if (Math.hypot(x - q[0], z - q[1]) < 2.8) return false;
     for (const c of crystalsData) if (Math.hypot(x - c.x, z - c.z) < 3.4) return false;
     for (const q of pts) if (Math.hypot(q.x - x, q.z - z) < 2.6) return false;
@@ -693,10 +723,8 @@ function person(o) {
   if (o.staff) mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 6), M(0x6b4226), .75, 1.3, .2, rig);
   return {g, rig, legL, legR, armL, armR, cape};
 }
-const P = person({body:0x3768d8, hat:'hair', hatC:0x5a3a22, cape:0xff8c42, scarf:0xff8c42, legs:0x2b2540});
-const player = P.g; scene.add(player);
-const foxHat = new THREE.Group(); P.rig.add(foxHat); foxHat.visible = false;
-for (const sd of [-1, 1]) { const e = mesh(new THREE.ConeGeometry(.15, .38, 4), M(0xff7a2a), sd * .24, 2.78, -.02, foxHat); e.rotation.z = -sd * .25; mesh(new THREE.ConeGeometry(.08, .22, 4), M(0xfff1e0), sd * .24, 2.76, .05, foxHat).rotation.z = -sd * .25; }
+let P = person({body:0x2f5a3a, legs:0x22222a});
+const player = new THREE.Group(); scene.add(player); player.add(P.g);
 
 function spider() {
   const g = new THREE.Group(), legs = [];
@@ -1547,7 +1575,8 @@ let foxJump = -1;
 function placeFox() {
   const n = s.fox | 0; fox.visible = n < 5;
   if (n < 5) { const [x, z] = FOXS[n]; fox.position.set(x, H(x, z), z); fox.rotation.y = Math.atan2(-x, 8 - z); }
-  foxHat.visible = hasEgg('fox');
+  if (hasEgg('fox') && !LOOK.foxGot) { LOOK.foxGot = 1; LOOK.hat = 'fox'; saveLook(); }
+  buildPlayer();
 }
 function foxAct() {
   if (foxJump >= 0) return;
@@ -1621,6 +1650,59 @@ function eggsUpdate(dt, t, p, zone) {
         l.position.set(p.x + Math.cos(a) * r, p.y + 4 + (i % 5) * 1.6 + Math.sin(t * 2 + i) * .6, p.z + Math.sin(a) * r);
       });
     }
+  }
+}
+
+/* ---------- Звуки мира ---------- */
+let amb = null, stepPh = 0, dripT = 2, chirpT = 1, wasAir = false;
+function ambInit() {
+  if (amb || !AC) return;
+  const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const mk = (type, f, q) => {
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = AC.createGain(); g.gain.value = 0;
+    src.connect(fl); fl.connect(g); g.connect(AC.destination); src.start(); return {fl, g};
+  };
+  amb = {buf, water:mk('bandpass', 800, .8), wind:mk('lowpass', 400, 2)};
+}
+function noiseHit(f, d, v, q = 1.2, type = 'bandpass') {
+  if (!amb) return;
+  const n = AC.currentTime, src = AC.createBufferSource(); src.buffer = amb.buf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+  src.connect(fl); fl.connect(g); g.connect(AC.destination); src.start(n, Math.random() * 1.5); src.stop(n + d + .02);
+}
+function ambUpdate(dt, zone, p, mv, t) {
+  if (!AC || AC.state !== 'running') return;
+  ambInit(); if (!amb) return;
+  const on = musicOn && playing && !document.hidden, n = AC.currentTime;
+  const dr = zone === 0 ? Math.abs(p.z - RZ) : 99;
+  amb.water.g.gain.setTargetAtTime(on ? .06 * (1 - smooth(5, 34, dr)) : 0, n, .4);
+  amb.water.fl.frequency.setTargetAtTime(650 + Math.sin(t * 1.7) * 180 + Math.sin(t * 4.1) * 90, n, .1);
+  const out = zone === 0 ? .01 + .022 * smooth(35, 78, Math.hypot(p.x, p.z)) + .012 * smooth(-24, -45, p.z) : zone === 2 ? .008 : zone === 4 ? .005 : 0;
+  amb.wind.g.gain.setTargetAtTime(on ? out * (.6 + .4 * Math.sin(t * .21) + .25 * Math.sin(t * .53)) : 0, n, .6);
+  amb.wind.fl.frequency.setTargetAtTime(280 + 220 * (Math.sin(t * .17) + 1), n, .5);
+  if (!on) return;
+  const air = jumpY > 0;
+  if (wasAir && !air) noiseHit(260, .16, .22, .8, 'lowpass');
+  wasAir = air;
+  if (mv && !air) {
+    const ph = Math.floor(walkT / Math.PI);
+    if (ph !== stepPh) {
+      stepPh = ph;
+      const path = zone === 0 && isPath(p.x, p.z), bridge = zone === 0 && Math.abs(p.z - RZ) < 6;
+      if (zone === 1) noiseHit(900 + Math.random() * 300, .09, .2, 2);
+      else if (zone !== 0 || bridge) { noiseHit(520 + Math.random() * 120, .07, .22, 3); beep(140 + Math.random() * 20, .05, 'sine', .03); }
+      else if (path) noiseHit(2400 + Math.random() * 900, .08, .12, .9);
+      else noiseHit(1300 + Math.random() * 500, .1, .07, .6);
+    }
+  }
+  if (zone === 1 && (dripT -= dt) < 0) { dripT = 1.5 + Math.random() * 4; const f = 1400 + Math.random() * 900; beep(f, .25, 'sine', .035, f * 1.9); }
+  if (zone === 0 && nightK > .4 && (chirpT -= dt) < 0) {
+    chirpT = .4 + Math.random() * 1.6; const f = 4200 + Math.random() * 600;
+    for (let i = 0; i < 3; i++) setTimeout(() => beep(f, .04, 'sine', .012 * nightK), i * 70);
   }
 }
 
@@ -1796,7 +1878,9 @@ function talkVit() {
 function stallAct(st) {
   if (s.step < 26) return talk([{s:st.head, t:(EN ? "The stall is still closed. Talk to Merchant Vitrina at the entrance to the quarter." : 'Прилавок пока закрыт. Поговорите с Купчихой Витриной у входа в квартал.')}]);
   if (s.step > 26 || s.flt.includes(st.id)) return;
-  talk([{s:st.head, t:st.t}, {s:st.head, t:st.q, q:st.o, set:() => { if (!s.flt.includes(st.id)) s.flt.push(st.id); setStall(st, true); beep(880, .25, 'triangle', .06, 1320); }}], afterFlt);
+  const win = () => { if (!s.flt.includes(st.id)) s.flt.push(st.id); setStall(st, true); beep(880, .25, 'triangle', .06, 1320); };
+  if (st.id === 2) return talk([{s:st.head, t:st.t}], () => sortGame(CRAWLGAME, () => { win(); talk([{s:st.head, t:st.o[1].r}], afterFlt); }));
+  talk([{s:st.head, t:st.t}, {s:st.head, t:st.q, q:st.o, set:win}], afterFlt);
 }
 function afterFlt() {
   if (s.flt.length >= 4) talk([
@@ -1845,6 +1929,132 @@ function afterTrv() {
   else { hud(); save(); toast((EN ? `Traveler helped. Left: ${3 - s.trv.length}` : `Путешественнику помогли. Осталось: ${3 - s.trv.length}`)); }
 }
 
+/* ---------- Глава 7: Скрипторий ---------- */
+const AB = (EN ? "Chronicler Paragraph" : 'Летописец Абзац');
+const T7 = [43, -35];
+{
+  const [x, z] = T7, g = new THREE.Group(); g.position.set(x, H(x, z) - .3, z); scene.add(g);
+  mesh(new THREE.CylinderGeometry(3.2, 3.6, 9, 10), M(0xcfc3ad), 0, 4.5, 0, g);
+  mesh(new THREE.ConeGeometry(4, 4.5, 10), M(0x6a3a8a), 0, 11.2, 0, g);
+  for (let i = 0; i < 4; i++) { const a = i * 1.57 + .4; mesh(new THREE.BoxGeometry(.7, 1.1, .2), lanternMat, Math.sin(a) * 3.25, 6.5, Math.cos(a) * 3.25, g).rotation.y = a; }
+  const d = mesh(new THREE.BoxGeometry(1.6, 2.6, .3), M(0x6a4428), 0, 1.3, 0, g); d.position.set(-3.45, 1.3, 0); d.rotation.y = Math.PI / 2;
+  const l = label((EN ? "Scriptorium" : 'Скрипторий'), {h:1.1, bg:'rgba(29,26,43,.9)', fg:'#ffd9a8'}); l.position.y = 14.5; g.add(l);
+  cols.push({x, z, r:3.7});
+}
+const qBoard = new THREE.Group(); qBoard.position.set(31, H(31, -32), -32); qBoard.rotation.y = Math.PI / 2; scene.add(qBoard);
+for (const k of [-1.7, 1.7]) mesh(new THREE.CylinderGeometry(.12, .12, 3.2, 8), M(0x5a3b22), k, 1.6, 0, qBoard);
+mesh(new THREE.BoxGeometry(3.8, 2.2, .16), M(0x5a3b22), 0, 2.5, 0, qBoard);
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2), new THREE.MeshBasicMaterial({map:stallTex(EN ? 'Query board' : 'Доска запросов', EN ? 'how to store bread? · order a cake · bakery near me' : 'как хранить хлеб? · заказать торт · пекарня рядом', false)})); f.position.set(0, 2.5, .09); qBoard.add(f); qBoard.userData.face = f; }
+cols.push({x:31, z:-32, r:1.6});
+const bkData = [
+  {w:(EN ? "Book \"Cake prices 2019\"" : 'Книга «Цены на торты 2019»'), x:36.5, z:-30.5,
+    t:(EN ? "The \"Cake prices\" article hasn't been updated since 2019. Prices, fillings and the phone number changed long ago." : 'Статья «Цены на торты» не обновлялась с 2019 года. Цены, начинки и телефон давно другие.'),
+    q:(EN ? "What do we do with the old article?" : 'Что делать со старой статьёй?'), o:[
+    {t:(EN ? "Update it: fresh prices and facts, a new update date, the same address" : 'Обновить: свежие цены и факты, новая дата обновления, тот же адрес'), ok:1, r:(EN ? "Yes! An updated article keeps its links and the history of its address, and people get the truth. Freshness matters for topics like this." : 'Да! Обновлённая статья сохраняет ссылки и историю адреса, а люди получают правду. Для таких тем свежесть важна.')},
+    {t:(EN ? "Delete it and write a new one at a different address" : 'Удалить и написать новую по другому адресу'), r:(EN ? "That loses the links and the weight the old address earned. Better to update it in place." : 'Так пропадут ссылки и накопленный вес старого адреса. Лучше обновить на месте.')},
+    {t:(EN ? "Change only the date, leave the text alone" : 'Поменять только дату, текст не трогать'), r:(EN ? "That's a trick: a fresh date with old prices. People will leave disappointed." : 'Это обман: дата свежая, а цены старые. Люди уйдут разочарованными.')}]},
+  {w:(EN ? "Book \"Bread\"" : 'Книга «Хлеб»'), x:35.2, z:-35,
+    t:(EN ? "The \"Bread\" page is three lines of text and a picture. No recipes, no tips, no answers." : 'Страница «Хлеб» — три строчки текста и картинка. Ни рецептов, ни советов, ни ответов.'),
+    q:(EN ? "What do we do with a thin page?" : 'Как поступить с тонкой страницей?'), o:[
+    {t:(EN ? "Repeat the word \"bread\" more to make it longer" : 'Добавить побольше слова «хлеб», чтобы стало длиннее'), r:(EN ? "Length for its own sake is filler and stuffing. It needs to be useful." : 'Длина ради длины — это вода и переспам. Нужна польза.')},
+    {t:(EN ? "Fill it with value: types of bread, how to choose and store it, answers to questions. Or merge it with a similar page" : 'Наполнить пользой: виды хлеба, как выбрать и хранить, ответы на вопросы. Или объединить с похожей страницей'), ok:1, r:(EN ? "Right! Thin pages with no value drag the site down. You expand them or merge them." : 'Верно! Тонкие страницы без пользы тянут сайт вниз. Их дополняют или объединяют.')},
+    {t:(EN ? "Leave it: what matters is that the page exists" : 'Оставить как есть: главное, что страница есть'), r:(EN ? "Search engines consider empty pages low-value, and that casts a shadow on the whole site." : 'Пустые страницы поисковик считает малополезными, и это бросает тень на весь сайт.')}]},
+  {w:(EN ? "Book \"1000 cities\"" : 'Книга «1000 городов»'), x:36.8, z:-39.2,
+    t:(EN ? "Overnight someone generated a thousand pages: \"Bread in Boston\", \"Bread in Denver\"... The text is identical everywhere, only the city changes. But there's just one bakery!" : 'Кто-то за ночь нагенерировал тысячу страниц: «Хлеб в Москве», «Хлеб в Казани»... Текст везде одинаковый, меняется только город. А пекарня одна!'),
+    q:(EN ? "What do we do with these pages?" : 'Что делать с этими страницами?'), o:[
+    {t:(EN ? "Great, a thousand pages means a thousand chances to rank" : 'Отлично, тысяча страниц — тысяча шансов попасть в топ'), r:(EN ? "Mass-produced look-alike pages made for search break search engine rules. The whole site can be penalized." : 'Массовые однотипные страницы ради поиска нарушают правила поисковиков. Санкции могут лечь на весь сайт.')},
+    {t:(EN ? "Close off only half of them" : 'Закрыть только половину'), r:(EN ? "Junk is still junk. Pages like these should be removed entirely." : 'Мусор остаётся мусором. Такие страницы нужно убрать целиком.')},
+    {t:(EN ? "Delete them: the bakery works in one city, and mass empty pages are spam" : 'Удалить: пекарня работает в одном городе, а массовые пустые страницы — это спам'), ok:1, r:(EN ? "Yes! Whether a person or an AI wrote them, mass content with no value made for search is spam." : 'Да! Неважно, написал страницы человек или нейросеть: массовый контент без пользы ради поиска — это спам.')}]}
+];
+const dustMat = M(0x8a8478), bookGlow = new THREE.MeshStandardMaterial({color:0xffe08a, emissive:0xffb020, emissiveIntensity:1.8, flatShading:true});
+const books = bkData.map((d, i) => {
+  const g = new THREE.Group(); g.position.set(d.x, H(d.x, d.z), d.z); g.rotation.y = -Math.PI / 2; scene.add(g);
+  mesh(new THREE.BoxGeometry(.9, 1.1, .7), M(0x6a4428), 0, .55, 0, g);
+  const top = mesh(new THREE.BoxGeometry(1.1, .12, .9), M(0x6a4428), 0, 1.15, 0, g); top.rotation.x = -.3;
+  const bk = mesh(new THREE.BoxGeometry(.8, .14, .6), dustMat, 0, 1.3, .02, g); bk.rotation.x = -.3;
+  cols.push({x:d.x, z:d.z, r:.8});
+  return Object.assign({}, d, {id:i, g, bk});
+});
+function setBook(b, on) { b.bk.material = on ? bookGlow : dustMat; }
+npc('ab', AB, {body:0x7a5a3a, hat:'wizard', hatC:0x3a6a8a, beard:1, legs:0x3a3050}, 33, -27, -2.2);
+npc('tit', (EN ? "Scribe Tick" : 'Писец Тит'), {body:0x4a6a9a, hat:'hood', hatC:0x3a4a6a, legs:0x2a2a35}, 36.6, -23.4, 2.2);
+npc('tot', (EN ? "Scribe Tock" : 'Писец Тот'), {body:0x9a4a4a, hat:'hood', hatC:0x6a3a3a, legs:0x2a2a35}, 39.4, -24.6, -.9);
+const INTENTGAME = {
+  title:(EN ? 'What do people want?' : 'Чего хочет человек?'), intro:(EN ? 'Sort the queries by intent: does the person want to learn something, buy something, or find a place?' : 'Разложи запросы по намерению: человек хочет что-то узнать, купить или найти место?'),
+  bins:[(EN ? '📖 Learn' : '📖 Узнать'), (EN ? '🛒 Buy' : '🛒 Купить'), (EN ? '📍 Find a place' : '📍 Найти место')],
+  items:[
+    {t:EN ? 'how to store sourdough bread' : 'как хранить хлеб на закваске', b:0, why:EN ? 'An informational query: a blog article fits.' : 'Информационный запрос: подойдёт статья в блоге.'},
+    {t:EN ? 'order a birthday cake' : 'заказать торт на день рождения', b:1, why:EN ? 'A commercial query: a product page with an order button.' : 'Коммерческий запрос: нужна страница товара с кнопкой заказа.'},
+    {t:EN ? 'mill bakery address' : 'пекарня у мельницы адрес', b:2, why:EN ? 'The person is looking for a specific place: the map profile answers.' : 'Человек ищет конкретное место: ответит карточка на картах.'},
+    {t:EN ? 'sourdough vs yeast difference' : 'чем закваска отличается от дрожжей', b:0, why:EN ? 'The person wants to understand: an article.' : 'Человек хочет разобраться: статья.'},
+    {t:EN ? 'buy a baguette with delivery' : 'купить багет с доставкой', b:1, why:EN ? '"Buy" and "delivery" mean intent to purchase.' : '«Купить» и «доставка» — намерение купить.'},
+    {t:EN ? 'bakery near me open now' : 'пекарня рядом открыта сейчас', b:2, why:EN ? 'A local query: the map with opening hours.' : 'Локальный запрос: карта с часами работы.'},
+    {t:EN ? 'calories in a croissant' : 'сколько калорий в круассане', b:0, why:EN ? 'A fact question: a short answer in an article.' : 'Вопрос-факт: короткий ответ в статье.'},
+    {t:EN ? 'honey cake price' : 'торт медовик цена', b:1, why:EN ? 'A price search means comparing before buying.' : 'Поиск цены — человек сравнивает перед покупкой.'}
+  ]
+};
+function talkAb() {
+  if (s.step < 30) return talk([{s:AB, t:(EN ? "Shh, I'm writing the chronicles. Come back when the shop in the Market Quarter is open." : 'Тсс, я пишу летопись. Приходи, когда в Торговом квартале откроется лавка.')}]);
+  if (s.step === 30) return talk([
+    {s:AB, t:(EN ? "Greetings, Keeper! I'm Chronicler Paragraph. Here in the Scriptorium we write the <b>bakery's blog</b>: articles, recipes, tips." : 'Здравствуй, Хранитель! Я Летописец Абзац. Здесь, в Скриптории, пишут <b>блог пекарни</b>: статьи, рецепты, советы.')},
+    {s:AB, t:(EN ? "Articles bring in people who weren't planning to buy anything. Today someone searches how to store bread, and tomorrow they order a cake from us." : 'Статьи приводят людей, которые ещё ничего не собирались покупать. Сегодня человек ищет, как хранить хлеб, а завтра заказывает у нас торт.')},
+    {s:AB, t:(EN ? "Where should work on a blog begin?" : 'С чего начать работу над блогом?'), q:[
+      {t:(EN ? "Write about everything, the more articles the better" : 'Писать обо всём подряд, лишь бы статей было больше'), r:(EN ? "A hundred random articles are worse than ten needed ones. Search engines value usefulness, not quantity." : 'Сто случайных статей хуже десяти нужных. Поисковик ценит пользу, а не количество.')},
+      {t:(EN ? "Find out what people search for and why, and write for their questions" : 'Узнать, что люди ищут и зачем, и писать под их вопросы'), ok:1, r:(EN ? "Yes! Intent comes first: the person wants to learn, buy or find a place. Each intent needs its own kind of page." : 'Да! Сначала намерение: человек хочет узнать, купить или найти место. Под каждое намерение нужна своя страница.')},
+      {t:(EN ? "Copy the competitors' best articles" : 'Скопировать лучшие статьи конкурентов'), r:(EN ? "A copy adds nothing. The search engine will show the original, not us." : 'Копия ничего не добавляет. Поисковик покажет оригинал, а не нас.')}
+    ]},
+    {s:AB, t:(EN ? "See the query board by the path? Sort people's questions by intent." : 'Видишь доску запросов у тропинки? Разложи вопросы людей по намерениям.')}
+  ], () => { setStep(31); toast((EN ? "Sort the queries on the board" : 'Разложите запросы на доске')); });
+  if (s.step === 31) return talk([{s:AB, t:(EN ? "The query board is by the path. Learn, buy or find a place: decide for each query." : 'Доска запросов у тропинки. Узнать, купить или найти место: реши для каждого запроса.')}]);
+  if (s.step === 32) return talk([{s:AB, t:(EN ? "Those two scribes by the tower are arguing again. Settle it, please." : 'Те двое писцов у башни опять спорят. Помири их, пожалуйста.')}]);
+  if (s.step === 33) return talk([{s:AB, t:(EN ? `Dusty books left on the lecterns: ${3 - s.bk.length}.` : `Пыльных книг на пюпитрах осталось: ${3 - s.bk.length}.`)}]);
+  if (s.step === 34) return talk([
+    {s:AB, t:(EN ? "The blog is in order! One last thing: the plan. How should articles be connected so it's convenient for people and the robot?" : 'Блог в порядке! Осталось последнее: план. Как связать статьи, чтобы и людям, и роботу было удобно?'), q:[
+      {t:(EN ? "Each article on its own: links only get in the way" : 'Каждая статья сама по себе, ссылки только мешают'), r:(EN ? "Without links, articles become orphans, and the robot can't see how the topics connect." : 'Без ссылок статьи становятся сиротами, а робот не понимает, как темы связаны.')},
+      {t:(EN ? "A main hub article on the big topic and articles on subtopics, linked to each other" : 'Главная статья-хаб по большой теме и статьи по подтемам, связанные ссылками'), ok:1, r:(EN ? "Exactly! That's a topic cluster: the hub \"All about sourdough bread\" leads to recipes, storage and starter, and they link back. The search engine sees you know the subject deeply." : 'Точно! Это кластер тем: хаб «Всё о хлебе на закваске» ведёт к рецептам, хранению и закваске, а они ссылаются обратно. Поисковик видит, что вы глубоко разбираетесь в теме.')},
+      {t:(EN ? "Every article links to everything" : 'Все статьи ссылаются на всё подряд'), r:(EN ? "A hundred random links explain nothing. Links should follow meaning." : 'Сотня случайных ссылок ничего не объясняет. Ссылки нужны по смыслу.')}
+    ]},
+    {s:AB, t:(EN ? "You're not just a Keeper, you're a true <b>Chronicler of the SERP</b>! The bakery blog now brings readers, and readers become customers." : 'Ты не только Хранитель, но и настоящий <b>Летописец Выдачи</b>! Блог пекарни теперь приводит читателей, а читатели становятся покупателями.')}
+  ], () => { setStep(35); setTimeout(() => showEnd(7), 700); });
+  talk([{s:AB, t:(EN ? "Write for people, Keeper, and search will follow." : 'Пиши для людей, Хранитель, а поисковик подтянется.')}]);
+}
+function boardAct7() {
+  if (s.step < 31) return talk([{s:(EN ? "Query board" : 'Доска запросов'), t:(EN ? "People's questions are pinned here. Chronicler Paragraph knows what to do with them." : 'Здесь приколоты вопросы людей. Летописец Абзац знает, что с ними делать.')}]);
+  if (s.step > 31) return talk([{s:(EN ? "Query board" : 'Доска запросов'), t:(EN ? "All queries are sorted: articles for learning, product pages for buying, the map for finding a place." : 'Все запросы разложены: статьи — чтобы узнать, страницы товаров — чтобы купить, карта — чтобы найти место.')}]);
+  sortGame(INTENTGAME, () => {
+    const f = qBoard.userData.face; f.material.map.dispose(); f.material.map = stallTex(EN ? 'Query board' : 'Доска запросов', EN ? '📖 learn → articles · 🛒 buy → products · 📍 place → map' : '📖 узнать → статьи · 🛒 купить → товары · 📍 место → карта', true); f.material.needsUpdate = true;
+    talk([
+      {s:AB + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "Excellent! Informational queries go to blog articles, commercial ones to product pages, and \"find a place\" to the map profile." : 'Отлично! Информационные запросы — для статей блога, коммерческие — для страниц товаров, а «найти место» — для карточки на картах.')},
+      {s:AB + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "But there's a quarrel in the Scriptorium: two scribes wrote about the same thing. Sort them out, they're by the tower." : 'Но в Скриптории ссора: два писца написали про одно и то же. Разберись с ними, они у башни.')}
+    ], () => { setStep(32); toast((EN ? "Settle the scribes' quarrel" : 'Помирите писцов')); });
+  });
+}
+function scribeAct() {
+  const T = (EN ? "Scribe Tick" : 'Писец Тит'), O = (EN ? "Scribe Tock" : 'Писец Тот');
+  if (s.step < 32) return talk([{s:T, t:(EN ? "We're busy writing. Shh!" : 'Мы заняты, пишем. Тсс!')}]);
+  if (s.step > 32) return talk([{s:O, t:(EN ? "Now we write one great article together instead of two weak ones!" : 'Теперь мы пишем одну отличную статью вместо двух слабых!')}]);
+  talk([
+    {s:T, t:(EN ? "My article \"Sourdough bread: a recipe\" is the best!" : 'Моя статья «Хлеб на закваске: рецепт» — лучшая!')},
+    {s:O, t:(EN ? "No, my \"Recipe for sourdough bread\" is better!" : 'Нет, моя «Рецепт хлеба на закваске» лучше!')},
+    {s:T, t:(EN ? "Because of us the search engine gets confused: it shows one, then the other, and sometimes neither makes the top." : 'Из-за нас поисковик путается: показывает то одну, то другую, а иногда ни одной в топе.')},
+    {s:O, t:(EN ? "What should we do with two pages on one topic?" : 'Что делать с двумя страницами на одну тему?'), q:[
+      {t:(EN ? "Write a third article on the same topic and let them compete" : 'Написать третью статью на ту же тему, пусть соревнуются'), r:(EN ? "Even worse: now three pages split one query." : 'Станет ещё хуже: теперь три страницы делят один запрос.')},
+      {t:(EN ? "Close both with noindex" : 'Закрыть обе через noindex'), r:(EN ? "Then we won't appear for \"sourdough bread recipe\" at all." : 'Тогда по запросу «рецепт хлеба на закваске» нас не будет совсем.')},
+      {t:(EN ? "Merge them into one strong article and 301 the second one to it" : 'Объединить в одну сильную статью, а со второй поставить 301 на неё'), ok:1, r:(EN ? "Right! That's called cannibalization: pages eat each other's traffic. One strong page beats two weak ones." : 'Верно! Это называется каннибализация: страницы съедают трафик друг у друга. Одна сильная страница лучше двух слабых.')}
+    ]},
+    {s:AB + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "Peace in the Scriptorium! One more problem: three old article-books are gathering dust on the lecterns by the tower. Check them." : 'В Скриптории мир! Ещё одна беда: на пюпитрах у башни пылятся три старые книги-статьи. Проверь их.')}
+  ], () => { setStep(33); toast((EN ? "Check 3 dusty books" : 'Проверьте 3 пыльные книги')); });
+}
+function bookAct(b) {
+  if (s.step < 33) return talk([{s:b.w, t:(EN ? "The book is covered in dust. Chronicler Paragraph will tell you when to open it." : 'Книга покрыта пылью. Летописец Абзац скажет, когда её открыть.')}]);
+  if (s.step > 33 || s.bk.includes(b.id)) return;
+  talk([{s:b.w, t:b.t}, {s:b.w, t:b.q, q:b.o, set:() => { if (!s.bk.includes(b.id)) s.bk.push(b.id); setBook(b, true); beep(990, .25, 'triangle', .06, 1480); }}], afterBk);
+}
+function afterBk() {
+  if (s.bk.length >= 3) talk([{s:AB + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "The books shine again! Come back to me, Keeper." : 'Книги снова сияют! Возвращайся ко мне, Хранитель.')}], () => { setStep(34); toast((EN ? "Return to Chronicler Paragraph" : 'Вернитесь к Летописцу Абзацу')); });
+  else { hud(); save(); toast((EN ? `Book fixed. Left: ${3 - s.bk.length}` : `Книга исправлена. Осталось: ${3 - s.bk.length}`)); }
+}
+
 /* ---------- Достижения ---------- */
 const ACH = [
   ['ch1', '🌉', 'Мостостроитель', 'Bridge builder', 'Пройдите главу 1', 'Complete chapter 1'],
@@ -1859,6 +2069,7 @@ const ACH = [
   ['eggs', '🥚', 'Искатель секретов', 'Secret seeker', 'Найдите все 4 пасхалки', 'Find all 4 Easter eggs'],
   ['jump', '🐸', 'Попрыгунчик', 'Bunny hop', 'Подпрыгните 100 раз', 'Jump 100 times'],
   ['night', '🌙', 'Ночной дозор', 'Night watch', 'Погуляйте по деревне ночью', 'Walk around the village at night'],
+  ['ch7', '📜', 'Летописец', 'Chronicler', 'Пройдите главу 7 в Скриптории', 'Complete chapter 7 in the Scriptorium'],
   ['tour', '🗺', 'Турист', 'Tourist', 'Побывайте у всех мест с мини-карты', 'Visit every place on the mini-map']
 ];
 const achQ = [];
@@ -1874,12 +2085,12 @@ function achShow() {
   [784, 1047, 1568].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle', .05), i * 90));
   achQ.shift(); if (achQ.length) setTimeout(achShow, 3500);
 }
-function chIdx() { return s.step < 6 ? 0 : s.step < 12 ? 1 : s.step < 16 ? 2 : s.step < 20 ? 3 : s.step < 25 ? 4 : 5; }
+function chIdx() { return s.step < 6 ? 0 : s.step < 12 ? 1 : s.step < 16 ? 2 : s.step < 20 ? 3 : s.step < 25 ? 4 : s.step < 30 ? 5 : 6; }
 let aWas = false;
 function openAch() {
   if (dlg || !$('achv').hidden || !$('journal').hidden || !$('start').hidden || !$('end').hidden) return;
   $('achH').textContent = (EN ? 'Badges: ' : 'Значки: ') + s.ach.length + (EN ? ' of ' : ' из ') + ACH.length;
-  $('aList').innerHTML = ACH.map(a => `<div class="${s.ach.includes(a[0]) ? '' : 'no'}"><i>${a[1]}</i><b>${esc(EN ? a[3] : a[2])}</b>${esc(EN ? a[5] : a[4])}</div>`).join('');
+  $('aList').innerHTML = ACH.map(a => `<div class="${s.ach.includes(a[0]) ? '' : 'no'}"><i>${a[1]}</i><b>${esc(EN ? a[3] : a[2])}</b>${esc(EN ? a[5] : a[4])}${rewTxt(a[0])}</div>`).join('');
   aWas = playing; playing = false; $('achv').hidden = false;
 }
 function closeAch() { if ($('achv').hidden) return; $('achv').hidden = true; playing = aWas; }
@@ -1887,10 +2098,267 @@ $('bA').addEventListener('click', openAch);
 $('bAClose').addEventListener('click', closeAch);
 addEventListener('keydown', e => { if (e.code === 'KeyK') { if ($('achv').hidden) openAch(); else closeAch(); } else if (e.code === 'Escape') closeAch(); });
 
+/* ---------- Гардероб и внешность ---------- */
+const LK = {
+  skin:[0xffe0c4, 0xf1c8a8, 0xe0ac7e, 0xc68a5e, 0x9a6440, 0x6a4028],
+  hc:[0x1d1a1a, 0x3a2518, 0x5a3a22, 0xa8703f, 0xd8b860, 0xb0482a, 0xb8b8c0],
+  shirt:[0x2f5a3a, 0x3768d8, 0xd0303a, 0x1d1a2b, 0xf2f2f2, 0x8a4fc0, 0xff8c42, 0x6a7a8a],
+  eye:[0x3f8fd8, 0x5a3a22, 0x3a8a4a, 0x7a8a9a, 0x1d1a2b],
+  pants:[0x22222a, 0x2b2540, 0x3a5a8a, 0x6a5a40, 0x8a8a90, 0x2e5a3a],
+  hs:[['wavy', 'Волнистые', 'Wavy'], ['spiky', 'Ёжик', 'Spiky'], ['short', 'Короткие', 'Short'], ['long', 'Длинные', 'Long'], ['curly', 'Кудри', 'Curly'], ['bald', 'Без волос', 'Bald']],
+  beard:[['none', 'Нет', 'None'], ['stubble', 'Щетина', 'Stubble'], ['mustache', 'Усы', 'Mustache'], ['full', 'Борода', 'Beard']],
+  gl:[['none', 'Нет', 'None'], ['round', 'Круглые', 'Round'], ['square', 'Квадратные', 'Square'], ['sun', 'Тёмные', 'Shades']],
+  patch:[[0, 'Нет', 'No'], [1, 'Есть', 'Yes']],
+  hat:[['none', 'Нет', 'None', ''], ['cap', 'Кепка', 'Cap', ''], ['fox', 'Лисьи ушки', 'Fox ears', 'egg:fox'], ['wizard', 'Колпак мага', 'Wizard hat', 'ch1'], ['miner', 'Каска шахтёра', 'Miner helmet', 'ch2'], ['crown', 'Корона', 'Crown', 'ch5'], ['top', 'Цилиндр', 'Top hat', 'clean'], ['laurel', 'Лавровый венок', 'Laurel wreath', 'ch7']],
+  cape:[[0xff8c42, 'Оранжевый', 'Orange', ''], ['none', 'Без плаща', 'None', ''], [0x3768d8, 'Синий', 'Blue', ''], [0x2ea078, 'Зелёный', 'Green', 'ch3'], [0xd0303a, 'Алый', 'Scarlet', 'nohit'], [0x2a2f6a, 'Звёздный', 'Starry', 'night'], [0xffc030, 'Золотой', 'Gold', 'tour']],
+  pet:[['none', 'Нет', 'None', ''], ['bot', 'Мини-Кроули', 'Mini Crawly', 'race'], ['dragon', 'Дракончик', 'Baby dragon', 'eggs'], ['orb', 'Огонёк Оракула', 'Oracle wisp', 'ch6']]
+};
+const PRESETS = {
+  max:{skin:0xf1c8a8, hs:'wavy', hc:0xa8703f, beard:'stubble', gl:'none', eye:0x3f8fd8, shirt:0x2f5a3a, pants:0x22222a, patch:1, cape:'none'},
+  hero:{skin:0xf1c8a8, hs:'spiky', hc:0x5a3a22, beard:'none', gl:'none', eye:0x1d1a2b, shirt:0x3768d8, pants:0x2b2540, patch:0, cape:0xff8c42}
+};
+const LOOK = Object.assign({hat:'none', pet:'none'}, PRESETS.max);
+try { Object.assign(LOOK, JSON.parse(localStorage.getItem('hranitel-look') || '{}')); } catch (e) {}
+function saveLook() { try { localStorage.setItem('hranitel-look', JSON.stringify(LOOK)); } catch (e) {} }
+function unl(need) { return !need || (need === 'egg:fox' ? hasEgg('fox') : !!(s.ach && s.ach.includes(need))); }
+function effLook() {
+  const L = Object.assign({}, LOOK);
+  for (const k of ['hat', 'cape', 'pet']) { const it = LK[k].find(o => String(o[0]) === String(L[k])); if (!it || !unl(it[3])) L[k] = LK[k][0][0]; }
+  return L;
+}
+function lookPerson(L) {
+  const capeOn = L.cape !== 'none';
+  const p = person({body:L.shirt, legs:L.pants, skin:L.skin, cape:capeOn ? L.cape : 0, scarf:capeOn ? L.cape : 0});
+  const r = p.rig, hm = M(L.hc), add = (geo, mat, x, y, z) => mesh(geo, mat, x, y, z, r);
+  const cap = th => add(new THREE.SphereGeometry(.455, 16, 10, 0, 6.29, 0, th), hm, 0, 2.29, -.03);
+  if (L.hs === 'wavy') {
+    cap(1.3);
+    add(new THREE.SphereGeometry(.36, 14, 10), hm, 0, 2.62, -.02).scale.set(1.2, .6, 1.15);
+    const q = add(new THREE.SphereGeometry(.22, 12, 8), hm, .06, 2.66, .24); q.scale.set(1.7, .75, .95); q.rotation.z = -.2;
+    for (const sd of [-1, 1]) add(new THREE.SphereGeometry(.17, 10, 8), hm, sd * .34, 2.48, .02).scale.set(.8, 1, 1.2);
+    add(new THREE.SphereGeometry(.3, 10, 8), hm, 0, 2.38, -.24).scale.set(1.3, 1, .8);
+  } else if (L.hs === 'spiky') {
+    cap(1.35);
+    for (let i = 0; i < 4; i++) { const c = add(new THREE.ConeGeometry(.12, .4, 5), hm, -.21 + i * .14, 2.62, .28); c.rotation.x = 1.1; }
+  } else if (L.hs === 'short') cap(1.15);
+  else if (L.hs === 'long') {
+    cap(1.35);
+    add(new THREE.BoxGeometry(.8, .78, .22), hm, 0, 2.0, -.3);
+    for (const sd of [-1, 1]) add(new THREE.BoxGeometry(.13, .62, .42), hm, sd * .41, 2.08, -.06);
+  } else if (L.hs === 'curly') {
+    cap(1.25);
+    for (let i = 0; i < 13; i++) { const a = i * 2.4, e = .25 + (i % 4) * .22; add(new THREE.SphereGeometry(.14, 8, 6), hm, Math.sin(a) * Math.sin(e + .3) * .42, 2.29 + Math.cos(e + .3) * .44, Math.cos(a) * Math.sin(e + .3) * .42 - .03); }
+  }
+  if (L.beard === 'stubble') {
+    const sm = new THREE.MeshStandardMaterial({color:L.hc, transparent:true, opacity:.45, roughness:1});
+    add(new THREE.SphereGeometry(.428, 16, 8, Math.PI / 2 - 1.25, 2.5, 1.85, 1), sm, 0, 2.25, 0).castShadow = false;
+  } else if (L.beard === 'full') {
+    add(new THREE.SphereGeometry(.45, 16, 8, Math.PI / 2 - 1.3, 2.6, 1.75, 1.2), hm, 0, 2.25, 0);
+    add(new THREE.SphereGeometry(.16, 10, 8), hm, 0, 1.86, .26).scale.set(1.3, 1, 1);
+  }
+  if (L.beard === 'mustache' || L.beard === 'full') add(new THREE.BoxGeometry(.3, .07, .08), hm, 0, 2.15, .4);
+  if (L.gl !== 'none') {
+    const fm = L.gl === 'square' ? M(0x1d1a1a) : M(0xd8a94a, {metalness:.8, roughness:.3});
+    const lm = new THREE.MeshStandardMaterial({color:L.gl === 'sun' ? 0x15121e : 0xe8d8c8, metalness:L.gl === 'sun' ? .3 : .45, roughness:.2, transparent:true, opacity:L.gl === 'sun' ? .92 : .55});
+    for (const sd of [-1, 1]) {
+      if (L.gl === 'square') add(new THREE.BoxGeometry(.24, .18, .03), fm, sd * .15, 2.3, .43);
+      else add(new THREE.TorusGeometry(.105, .016, 6, 20), fm, sd * .15, 2.3, .44);
+      const ln = add(L.gl === 'square' ? new THREE.PlaneGeometry(.2, .14) : new THREE.CircleGeometry(.1, 16), lm, sd * .15, 2.3, L.gl === 'square' ? .447 : .442); ln.castShadow = false;
+      add(new THREE.BoxGeometry(.02, .02, .42), fm, sd * .4, 2.32, .22);
+    }
+    add(new THREE.BoxGeometry(.1, .02, .02), fm, 0, 2.31, .45);
+  }
+  if (L.eye !== undefined && L.eye !== 0x1d1a2b) for (const x of [-.15, .15]) {
+    add(new THREE.SphereGeometry(.055, 10, 8), M(L.eye, {flatShading:false}), x, 2.3, .415);
+    add(new THREE.SphereGeometry(.027, 8, 6), M(0x101018, {flatShading:false}), x, 2.3, .462);
+  }
+  if (+L.patch) mesh(new THREE.BoxGeometry(.05, .17, .15), M(0x15121e), -.11, -.3, 0, p.armL);
+  if (L.hat === 'cap') {
+    const cm = M(0x2a2830);
+    add(new THREE.SphereGeometry(.47, 14, 8, 0, 6.29, 0, 1.25), cm, 0, 2.36, -.02);
+    add(new THREE.BoxGeometry(.5, .05, .32), cm, 0, 2.56, .45).rotation.x = .12;
+  } else if (L.hat === 'fox') {
+    for (const sd of [-1, 1]) { const e = add(new THREE.ConeGeometry(.15, .38, 4), M(0xff7a2a), sd * .24, 2.88, -.02); e.rotation.z = -sd * .25; add(new THREE.ConeGeometry(.08, .22, 4), M(0xfff1e0), sd * .24, 2.86, .05).rotation.z = -sd * .25; }
+  } else if (L.hat === 'wizard') {
+    add(new THREE.CylinderGeometry(.68, .68, .06, 14), M(0x5a3596), 0, 2.78, 0);
+    add(new THREE.ConeGeometry(.42, 1.2, 12), M(0x5a3596), 0, 3.38, 0).rotation.z = .15;
+    add(new THREE.OctahedronGeometry(.09), M(0xffd76a, {emissive:0xffb020, emissiveIntensity:2}), .09, 3.35, .32);
+  } else if (L.hat === 'miner') {
+    add(new THREE.SphereGeometry(.5, 14, 8, 0, 6.29, 0, 1.55), M(0xffcc33), 0, 2.45, 0);
+    add(new THREE.CylinderGeometry(.56, .56, .05, 16), M(0xffcc33), 0, 2.47, 0);
+    const lp = add(new THREE.CylinderGeometry(.1, .1, .1, 10), M(0xfff6c0, {emissive:0xffe080, emissiveIntensity:2.6}), 0, 2.72, .46); lp.rotation.x = Math.PI / 2;
+  } else if (L.hat === 'crown') {
+    const gm = M(0xffcc33, {metalness:.7, roughness:.3, emissive:0x6a4a00});
+    add(new THREE.CylinderGeometry(.36, .34, .2, 16, 1, true), gm, 0, 2.86, 0);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; add(new THREE.ConeGeometry(.07, .2, 4), gm, Math.sin(a) * .34, 3.05, Math.cos(a) * .34); }
+    add(new THREE.OctahedronGeometry(.07), M(0xff4a6a, {emissive:0xc01030, emissiveIntensity:2}), 0, 2.86, .36);
+  } else if (L.hat === 'laurel') {
+    const lm = M(0x4a9a3a);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; if (Math.abs(Math.sin(a / 2)) < .2) continue; const lf = add(new THREE.SphereGeometry(.09, 6, 4), lm, Math.sin(a) * .44, 2.72, Math.cos(a) * .44); lf.scale.set(.6, .5, 1.5); lf.rotation.y = a; }
+  } else if (L.hat === 'top') {
+    const tm = M(0x1d1a24);
+    add(new THREE.CylinderGeometry(.6, .6, .05, 16), tm, 0, 2.76, 0);
+    add(new THREE.CylinderGeometry(.36, .38, .62, 16), tm, 0, 3.08, 0);
+    add(new THREE.CylinderGeometry(.385, .385, .1, 16), M(0xd0303a), 0, 2.84, 0);
+  }
+  return p;
+}
+let pet = null, petKind = '';
+function buildPet(k) {
+  if (petKind === k) return; petKind = k;
+  if (pet) { scene.remove(pet); pet = null; }
+  if (k === 'none') return;
+  pet = new THREE.Group(); pet.userData.k = k; scene.add(pet);
+  if (k === 'bot') { const sp = spider(); sp.g.scale.setScalar(.34); pet.add(sp.g); }
+  else if (k === 'dragon') {
+    const red = M(0xe0404a, {emissive:0x5a0a10});
+    mesh(new THREE.SphereGeometry(.3, 10, 8), red, 0, 0, 0, pet).scale.set(1, .85, 1.4);
+    mesh(new THREE.SphereGeometry(.2, 10, 8), red, 0, .16, .42, pet);
+    for (const sd of [-1, 1]) {
+      mesh(new THREE.SphereGeometry(.045, 6, 5), M(0xffffff), sd * .08, .22, .58, pet);
+      const w = new THREE.Group(); w.position.set(sd * .2, .12, 0); pet.add(w);
+      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(sd * .7, .25); sh.lineTo(sd * .55, -.2); sh.lineTo(0, -.25);
+      const wm = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({color:0xb0202a, side:THREE.DoubleSide})); wm.rotation.x = -Math.PI / 2; w.add(wm);
+      pet.userData[sd] = w;
+    }
+    const tl = mesh(new THREE.ConeGeometry(.1, .5, 6), red, 0, -.02, -.55, pet); tl.rotation.x = -Math.PI / 2;
+  } else {
+    const o = mesh(new THREE.IcosahedronGeometry(.2, 1), new THREE.MeshStandardMaterial({color:0xc8b8ff, emissive:0x7a5cff, emissiveIntensity:2.4, flatShading:true}), 0, 0, 0, pet); o.castShadow = false;
+    const rg = mesh(new THREE.TorusGeometry(.32, .02, 6, 24), new THREE.MeshStandardMaterial({color:0x8fe3ff, emissive:0x46b6e0, emissiveIntensity:2.5}), 0, 0, 0, pet); rg.castShadow = false;
+    pet.userData.ring = rg;
+  }
+  pet.position.copy(player.position);
+}
+function petUpdate(dt, t) {
+  if (!pet) return;
+  const p = player.position, r = player.rotation.y, k = 1 - Math.exp(-4 * dt);
+  const tx = p.x - Math.sin(r) * 1.5 + Math.cos(r) * 1.1, tz = p.z - Math.cos(r) * 1.5 - Math.sin(r) * 1.1;
+  if (Math.hypot(tx - pet.position.x, tz - pet.position.z) > 25) pet.position.set(tx, 0, tz);
+  const ox = pet.position.x, oz = pet.position.z, d = Math.hypot(tx - ox, tz - oz);
+  pet.position.x += (tx - ox) * k; pet.position.z += (tz - oz) * k;
+  const kd = pet.userData.k, fly = kd !== 'bot';
+  pet.position.y = ground(pet.position.x, pet.position.z) + (fly ? 2.1 + Math.sin(t * 2.2) * .22 : (d > .3 ? Math.abs(Math.sin(t * 12)) * .06 : 0));
+  if (d > .08) pet.rotation.y = lerpA(pet.rotation.y, Math.atan2(tx - ox, tz - oz), Math.min(1, k * 2));
+  else pet.rotation.y = lerpA(pet.rotation.y, r, k);
+  if (kd === 'dragon') { const f = Math.sin(t * 9) * .5; pet.userData[-1].rotation.z = f; pet.userData[1].rotation.z = -f; }
+  if (kd === 'orb') { pet.children[0].rotation.y += dt * 1.5; pet.userData.ring.rotation.set(t * 1.3, t * .7, 0); }
+}
+function buildPlayer() {
+  const L = effLook();
+  player.remove(P.g);
+  P = lookPerson(L); player.add(P.g);
+  buildPet(L.pet);
+}
+let wardOn = false, wDist = 8, wWas = false;
+const hex = c => '#' + (+c).toString(16).padStart(6, '0');
+function achName(id) { const a = ACH.find(x => x[0] === id); return a ? (EN ? a[3] : a[2]) : (EN ? 'Find the crawler fox' : 'Найдите лисичку-краулера'); }
+function rewTxt(id) {
+  const r = [];
+  for (const k of ['hat', 'cape', 'pet']) for (const o of LK[k]) if (o[3] === id) r.push(k === 'cape' ? (EN ? o[2] + ' cape' : (o[1].endsWith('ый') || o[1].endsWith('ий') ? o[1] : o[1]) + ' плащ') : (EN ? o[2] : o[1]));
+  return r.length ? `<em class="rew">🎁 ${esc(r.join(', '))}</em>` : '';
+}
+function wardHTML() {
+  const sw = k => LK[k].map(c => `<button class="sw${LOOK[k] === c ? ' on' : ''}" data-k="${k}" data-v="${c}" style="background:${hex(c)}" aria-label="${hex(c)}"></button>`).join('');
+  const ch = k => LK[k].map(o => { const ok = unl(o[3]), dot = typeof o[0] === 'number' && k === 'cape' ? `<i class="dot" style="background:${hex(o[0])}"></i>` : '';
+    return `<button class="ch${String(LOOK[k]) === String(o[0]) ? ' on' : ''}${ok ? '' : ' lk'}" data-k="${k}" data-v="${o[0]}" data-n="${o[3] || ''}">${ok ? '' : '🔒 '}${dot}${esc(EN ? o[2] : o[1])}</button>`; }).join('');
+  const row = (t, html) => `<div class="wr"><b>${t}</b>${html}</div>`;
+  return row(EN ? 'Look' : 'Образ', `<button class="ch" data-p="max">${EN ? 'Max (as in life)' : 'Макс (как в жизни)'}</button><button class="ch" data-p="hero">${EN ? 'Classic hero' : 'Классический герой'}</button>`) +
+    row(EN ? 'Skin' : 'Кожа', sw('skin')) + row(EN ? 'Hairstyle' : 'Причёска', ch('hs')) + row(EN ? 'Hair color' : 'Цвет волос', sw('hc')) +
+    row(EN ? 'Eyes' : 'Глаза', sw('eye')) + row(EN ? 'Beard' : 'Борода', ch('beard')) + row(EN ? 'Glasses' : 'Очки', ch('gl')) + row(EN ? 'Sweatshirt' : 'Кофта', sw('shirt')) +
+    row(EN ? 'Sleeve patch' : 'Нашивка на рукаве', ch('patch')) + row(EN ? 'Trousers' : 'Штаны', sw('pants')) +
+    row(EN ? 'Hat' : 'Головной убор', ch('hat')) + row(EN ? 'Cape' : 'Плащ', ch('cape')) + row(EN ? 'Pet' : 'Питомец', ch('pet')) +
+    `<p class="wnote">${EN ? 'Locked items are rewards for achievements (K).' : 'Замочек — награда за достижение (клавиша K).'}</p>`;
+}
+function openWard() {
+  if (dlg || wardOn || !$('achv').hidden || !$('journal').hidden || !$('start').hidden || !$('end').hidden) return;
+  $('wH').textContent = EN ? 'Wardrobe' : 'Гардероб'; $('bWClose').textContent = EN ? 'Done' : 'Готово';
+  $('wList').innerHTML = wardHTML();
+  wardOn = true; wWas = playing; playing = false; wDist = dist; dist = 5.2; yaw = player.rotation.y + .35; $('ward').hidden = false;
+}
+function closeWard() { if (!wardOn) return; wardOn = false; $('ward').hidden = true; playing = wWas; dist = wDist; yaw = player.rotation.y + Math.PI; }
+$('wList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) Object.assign(LOOK, PRESETS[b.dataset.p]);
+  else {
+    if (b.classList.contains('lk')) { toast((EN ? 'Unlocks with: ' : 'Откроется за: ') + '«' + achName(b.dataset.n) + '»'); return; }
+    const k = b.dataset.k, v = b.dataset.v;
+    LOOK[k] = ['skin', 'hc', 'eye', 'shirt', 'pants', 'patch'].includes(k) ? +v : k === 'cape' && v !== 'none' ? +v : v;
+  }
+  saveLook(); buildPlayer(); beep(880, .06, 'triangle', .04);
+  const sc = $('wList').parentNode.scrollTop; $('wList').innerHTML = wardHTML(); $('wList').parentNode.scrollTop = sc;
+});
+$('bW').addEventListener('click', openWard);
+$('bWClose').addEventListener('click', closeWard);
+addEventListener('keydown', e => { if (e.code === 'KeyO') { if (wardOn) closeWard(); else openWard(); } else if (e.code === 'Escape') closeWard(); });
+
+/* ---------- Мини-игры ---------- */
+let mg = null, mgWas = false;
+function mgOpen(title, intro, body) {
+  $('mgK').textContent = EN ? 'Mini-game' : 'Мини-игра'; $('mgH').textContent = title; $('mgI').innerHTML = intro; $('mgB').innerHTML = body; $('mgF').textContent = '';
+  mgWas = playing; playing = false; $('mg').hidden = false;
+}
+function mgClose(win) { const g = mg; mg = null; $('mg').hidden = true; playing = mgWas; if (g && win) g.done(); }
+function mgFail(txt) { s.errs[chIdx()]++; s.trust = Math.max(0, s.trust - 2); hud(true); beep(220, .2, 'sawtooth', .05, 140); $('mgF').innerHTML = '✘ ' + txt; $('mgF').className = 'bad'; const c = $('mg').querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function mgOk(txt) { beep(760, .12, 'triangle', .05, 1100); $('mgF').innerHTML = '✔ ' + txt; $('mgF').className = 'good'; }
+function sortGame(o, done) {
+  mg = {type:'sort', o, i:0, done};
+  mgOpen(o.title, o.intro, `<div class="mgp" id="mgP"></div><div class="mgItem" id="mgIt"></div><div class="mgBins">${o.bins.map((b, k) => `<button data-b="${k}">${b}</button>`).join('')}</div>`);
+  sortShow();
+}
+function sortShow() { const o = mg.o; $('mgP').textContent = `${mg.i + 1} / ${o.items.length}`; $('mgIt').textContent = o.items[mg.i].t; }
+function matchGame(o, done) {
+  mg = {type:'match', o, sel:-1, got:[], done};
+  const right = o.pairs.map((p, i) => i).sort(() => Math.random() - .5);
+  mgOpen(o.title, o.intro, `<div class="mgCols"><div>${o.pairs.map((p, i) => `<button data-l="${i}">${p[0]}</button>`).join('')}</div><div>${right.map(i => `<button data-r="${i}">${o.pairs[i][1]}</button>`).join('')}</div></div>`);
+}
+$('mg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !mg) return;
+  if (b.id === 'mgX') return mgClose(false);
+  if (mg.type === 'sort' && b.dataset.b !== undefined) {
+    const it = mg.o.items[mg.i];
+    if (+b.dataset.b !== it.b) return mgFail(it.why);
+    mgOk(it.why); mg.i++;
+    if (mg.i >= mg.o.items.length) { $('mgIt').textContent = '🎉'; setTimeout(() => mgClose(true), 900); } else sortShow();
+  } else if (mg.type === 'match') {
+    if (b.dataset.l !== undefined && !b.disabled) { mg.sel = +b.dataset.l; $('mgB').querySelectorAll('[data-l]').forEach(x => x.classList.toggle('sel', x === b)); }
+    else if (b.dataset.r !== undefined && !b.disabled) {
+      if (mg.sel < 0) { $('mgF').textContent = EN ? 'First pick something on the left.' : 'Сначала выберите вариант слева.'; $('mgF').className = ''; return; }
+      const r = +b.dataset.r, l = mg.sel;
+      if (r !== l) return mgFail(mg.o.pairs[l][3] || (EN ? 'These don\'t go together.' : 'Это не пара.'));
+      mgOk(mg.o.pairs[l][2]); mg.got.push(l); mg.sel = -1;
+      $('mgB').querySelectorAll(`[data-l="${l}"],[data-r="${l}"]`).forEach(x => { x.disabled = true; x.classList.remove('sel'); x.classList.add('done'); });
+      if (mg.got.length >= mg.o.pairs.length) setTimeout(() => mgClose(true), 1100);
+    }
+  }
+});
+const CRAWLGAME = {
+  title:(EN ? 'Let the robot in or close it off?' : 'Пустить робота или закрыть?'), intro:(EN ? 'Addresses fly at the robot one by one. Decide for each: let the robot crawl it, or close it from crawling.' : 'Адреса летят к роботу один за другим. Реши для каждого: пустить робота или закрыть от обхода.'),
+  bins:[(EN ? '✅ Let it crawl' : '✅ Пустить'), (EN ? '⛔ Close off' : '⛔ Закрыть')],
+  items:[
+    {t:EN ? '/bread' : '/khleb', b:0, why:EN ? 'The main catalog category. The robot must see it.' : 'Главная категория каталога. Робот обязан её видеть.'},
+    {t:EN ? '/bread?w=500&shape=round&sort=new' : '/khleb?ves=500&forma=krug&sort=new', b:1, why:EN ? 'A combination of filters: a crawl trap. Close it.' : 'Сочетание фильтров: ловушка для робота. Закрыть.'},
+    {t:EN ? '/bread/rye' : '/khleb/rzhanoy', b:0, why:EN ? 'A filter people search for: a landing page.' : 'Фильтр, который ищут люди: посадочная страница.'},
+    {t:EN ? '/cart?item=8812' : '/korzina?item=8812', b:1, why:EN ? 'The cart is personal. Nothing to do in search.' : 'Корзина у каждого своя. В поиске ей делать нечего.'},
+    {t:EN ? '/search?q=bread' : '/poisk?q=khleb', b:1, why:EN ? 'Internal search results generate endless pages. Close them.' : 'Внутренний поиск плодит бесконечные страницы. Закрыть.'},
+    {t:EN ? '/bread?page=2' : '/khleb?page=2', b:0, why:EN ? 'Page two has its own products. Let it crawl.' : 'На второй странице свои товары. Пустить.'},
+    {t:EN ? '/bread?sessionid=a7f3' : '/khleb?sessionid=a7f3', b:1, why:EN ? 'A session ID creates a copy of every page for every visitor.' : 'ID сессии создаёт копию каждой страницы для каждого посетителя.'},
+    {t:EN ? '/custom-cake' : '/tort-na-zakaz', b:0, why:EN ? 'A key product page. Definitely let it crawl.' : 'Важная страница товара. Пустить обязательно.'}
+  ]
+};
+const ANCHORGAME = {
+  title:(EN ? 'Pick the anchors' : 'Подбери анкоры'), intro:(EN ? 'The doors to the Lair open when every link has a clear anchor. Tap a page on the left, then the link text that suits it on the right.' : 'Двери Логова откроются, когда у каждой ссылки будет понятный анкор. Нажми страницу слева, потом подходящий текст ссылки справа.'),
+  pairs:[
+    [EN ? '🎂 Custom cakes' : '🎂 Торты на заказ', EN ? '"order a cake for a birthday"' : '«заказать торт на день рождения»', EN ? "The anchor says exactly what's behind the link." : 'Анкор прямо говорит, что за ссылкой.'],
+    [EN ? '🚚 Delivery' : '🚚 Доставка', EN ? '"delivery zones and prices"' : '«зоны и цены доставки»', EN ? "People know they'll learn the delivery terms." : 'Человек знает, что узнает условия доставки.'],
+    [EN ? '🥖 Buy a baguette' : '🥖 Купить багет', EN ? '"order a fresh baguette"' : '«заказать свежий багет»', EN ? 'A natural anchor that leads to a purchase.' : 'Естественный анкор, который ведёт к покупке.'],
+    [EN ? '📖 About the bakery' : '📖 О пекарне', EN ? '"how our bakery began"' : '«как появилась наша пекарня»', EN ? 'A descriptive anchor, not a faceless "click here".' : 'Описательный анкор, а не безликое «нажмите здесь».']
+  ]
+};
+
 /* ---------- Мини-карта ---------- */
 const PLACES = [
   [0, 10, '🏠', () => true], [46, 5, '⛏', () => true], [-74, -26, '⚡', () => true], [37, 38, '📚', () => true],
-  [-42, 34, '🔭', () => true], [54, -46, '🕳', () => hasEgg('orphan')], [20, 55, '🪦', () => hasEgg('ghost')], [-12, 52, '🛒', () => true]
+  [-42, 34, '🔭', () => true], [54, -46, '🕳', () => hasEgg('orphan')], [20, 55, '🪦', () => hasEgg('ghost')], [-12, 52, '🛒', () => true], [38, -32, '📜', () => true]
 ];
 const mm = $('mm'), mmx = mm.getContext('2d'), MMR = 88, mmBg = document.createElement('canvas');
 mmBg.width = mmBg.height = 160;
@@ -2037,7 +2505,12 @@ function quest() {
     case 27: return s.oi ? (EN ? `Prepare the scrolls for the Oracle: <b>${s.orc.length} of 3</b>` : `Подготовьте свитки для Оракула: <b>${s.orc.length} из 3</b>`) : (EN ? "Talk to the <b>Answer Oracle</b> in the middle of the square" : 'Поговорите с <b>Оракулом Ответов</b> в центре площади');
     case 28: return (EN ? `Help the travelers find their language version: <b>${s.trv.length} of 3</b>` : `Помогите путешественникам найти свою версию сайта: <b>${s.trv.length} из 3</b>`);
     case 29: return (EN ? "Return to <b>Merchant Vitrina</b> at the entrance to the quarter" : 'Вернитесь к <b>Купчихе Витрине</b> у входа в квартал');
-    default: return (EN ? "All six chapters complete! You are a true <b>Keeper of the SERP</b>. Stroll around and enjoy the fireworks" : 'Все шесть глав пройдены! Вы — настоящий <b>Хранитель Выдачи</b>. Гуляйте и любуйтесь салютом');
+    case 30: return (EN ? "New chapter! Find <b>Chronicler Paragraph</b> at the Scriptorium across the river, to the northeast" : 'Новая глава! Найдите <b>Летописца Абзаца</b> у Скриптория за рекой, на северо-востоке');
+    case 31: return (EN ? "Sort the queries on the <b>query board</b> by intent" : 'Разложите запросы на <b>доске запросов</b> по намерениям');
+    case 32: return (EN ? "Settle the quarrel of the <b>two scribes</b> by the tower" : 'Помирите <b>двух писцов</b> у башни');
+    case 33: return (EN ? `Check the dusty books on the lecterns: <b>${s.bk.length} of 3</b>` : `Проверьте пыльные книги на пюпитрах: <b>${s.bk.length} из 3</b>`);
+    case 34: return (EN ? "Return to <b>Chronicler Paragraph</b>" : 'Вернитесь к <b>Летописцу Абзацу</b>');
+    default: return (EN ? "All seven chapters complete! You are a true <b>Keeper of the SERP</b>. Stroll around and enjoy the fireworks" : 'Все семь глав пройдены! Вы — настоящий <b>Хранитель Выдачи</b>. Гуляйте и любуйтесь салютом');
   }
 }
 let toastT = 0;
@@ -2127,6 +2600,23 @@ const TTS = 'speechSynthesis' in window;
 let voiceOn = false;
 try { voiceOn = localStorage.getItem('hranitel-voice') === '1'; } catch (e) {}
 function hush() { if (TTS) try { speechSynthesis.cancel(); } catch (e) {} }
+const VOICEP = [
+  [/Старейшин|Elder/, .7, .92, 0], [/Мостовик|Bridgewright/, .9, 1, 0], [/Кроули|Crawly/, 1.7, 1.2, 0], [/Семантик|Semantica/, 1.15, .95, 1],
+  [/Анкор|Anchor/, 1.35, 1.12, 0], [/Пинг|Ping/, 1.05, 1.22, 0], [/Схема|Schema/, .95, .95, 0], [/Гео|Geo/, .9, 1, 0],
+  [/Витрин|Vitrina/, 1.12, 1.06, 1], [/Оракул|Oracle/, .55, .85, 1], [/Дракон|Dragon/, .35, .85, 0], [/meta keywords/, .5, .8, 0],
+  [/Ольга|Olga/, 1.1, 1.05, 1], [/Пётр|Peter/, .95, 1, 0], [/Нина|Nina/, 1.25, .85, 1], [/Ханс|Hans/, .8, .95, 0],
+  [/Лусия|Lucía/, 1.2, 1.1, 1], [/Пьер|Pierre/, 1, 1.02, 0], [/Двойник|Double/, .7, 1.1, 0], [/сирот|Orphan/, 1.4, 1.05, 1]
+];
+const FEMV = /milena|katya|alena|anna|irina|elena|samantha|karen|victoria|moira|tessa|fiona|zira|female|serena|ava|allison|susan|joanna|kendra|salli|nicky|martha|catherine/i;
+const MALEV = /yuri|pavel|maxim|dmitri|daniel|alex\b|fred|tom\b|aaron|arthur|\bmale|rishi|oliver|gordon|lee\b|evan|nathan|matthew|joey/i;
+const GOODV = /enhanced|premium|neural|natural|siri|google|online/i;
+function pickVoice(fem, h) {
+  const all = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(EN ? 'en' : 'ru'));
+  if (!all.length) return null;
+  const sc = v => (GOODV.test(v.name) ? 2 : 0) + ((fem ? FEMV : MALEV).test(v.name) ? 3 : (fem ? MALEV : FEMV).test(v.name) ? -3 : 0) + (v.localService ? .5 : 0);
+  const best = Math.max(...all.map(sc)), top = all.filter(v => sc(v) === best);
+  return top[h % top.length];
+}
 function say(name, html) {
   if (!voiceOn || !TTS) return;
   const tmp = document.createElement('div'); tmp.innerHTML = html;
@@ -2135,9 +2625,10 @@ function say(name, html) {
   hush(); if (!txt) return;
   try {
     const u = new SpeechSynthesisUtterance(txt); u.lang = EN ? 'en-US' : 'ru-RU';
-    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(EN ? 'en' : 'ru')); if (v) u.voice = v;
     let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 997;
-    u.pitch = .75 + (h % 60) / 100; u.rate = 1.05; speechSynthesis.speak(u);
+    const pr = VOICEP.find(q => q[0].test(name)) || [null, .8 + (h % 50) / 100, 1.02, h % 2];
+    const v = pickVoice(pr[3], h); if (v) u.voice = v;
+    u.pitch = pr[1]; u.rate = pr[2]; speechSynthesis.speak(u);
   } catch (e) {}
 }
 function setVoice(v, sayIt) {
@@ -2181,8 +2672,9 @@ function talkElder() {
     16:(EN ? "The site flies! But strangely, doubles of our bakery appeared in the results. Librarian Schema is waiting at the Library behind the mill." : 'Сайт летает! Но странное дело: в выдаче появились двойники нашей пекарни. Библиотекарь Схема ждёт тебя у Библиотеки за мельницей.'),
     20:(EN ? "A snippet with stars, great work! But here's the trouble: when people search for \"bakery near me\", we're nowhere on the map. Geo the Cartographer is waiting at the Observatory southwest of the square." : 'Сниппет со звёздами, отличная работа! Но вот беда: когда люди ищут «пекарня рядом», на карте нас не найти. Картограф Гео ждёт у Обсерватории к юго-западу от площади.'),
     25:(EN ? "You're a true Keeper of the SERP! And there's news: a <b>Market Quarter</b> opened south of the square, and the bakery is launching an online shop there. Merchant Vitrina is waiting for you." : 'Ты настоящий Хранитель Выдачи! А у нас новость: к югу от площади открылся <b>Торговый квартал</b>, и пекарня запускает там интернет-лавку. Тебя ждёт Купчиха Витрина.'),
-    30:(EN ? "The bakery is now a real online store, and people find it in every language. The kingdom is proud of you, Keeper!" : 'Пекарня теперь настоящий интернет-магазин, и её находят на любом языке. Королевство гордится тобой, Хранитель!')
-  }[s.step] || (s.step > 25 ? (EN ? "The Market Quarter is south of the square. Merchant Vitrina will tell you what to do." : 'Торговый квартал к югу от площади. Купчиха Витрина подскажет, что делать.') : s.step < 12 ? (EN ? "The Link Mines are to the east. Anchor will tell you what to do. Good luck, Keeper!" : 'Шахты Ссылок на востоке. Анкор подскажет, что делать. Удачи, Хранитель!') : s.step < 16 ? (EN ? "The Speed Tower is to the west. Engineer Ping will tell you what to do." : 'Башня Скорости на западе. Инженер Пинг подскажет, что делать.') : s.step < 20 ? (EN ? "The Library is behind the mill. Librarian Schema will tell you what to do." : 'Библиотека за мельницей. Библиотекарь Схема подскажет, что делать.') : (EN ? "The Observatory is southwest of the square. Geo the Cartographer will tell you what to do." : 'Обсерватория к юго-западу от площади. Картограф Гео подскажет, что делать.'));
+    30:(EN ? "The bakery is now a real online store! And Chronicler Paragraph asked for you: the bakery needs a blog. The Scriptorium is across the river, to the northeast." : 'Пекарня теперь настоящий интернет-магазин! А тебя искал Летописец Абзац: пекарне нужен блог. Скрипторий за рекой, на северо-востоке.'),
+    35:(EN ? "Shop, blog, map, every language... The kingdom is proud of you, Keeper!" : 'Лавка, блог, карта, все языки... Королевство гордится тобой, Хранитель!')
+  }[s.step] || (s.step > 30 ? (EN ? "The Scriptorium is across the river, to the northeast. Chronicler Paragraph will tell you what to do." : 'Скрипторий за рекой, на северо-востоке. Летописец Абзац подскажет, что делать.') : s.step > 25 ? (EN ? "The Market Quarter is south of the square. Merchant Vitrina will tell you what to do." : 'Торговый квартал к югу от площади. Купчиха Витрина подскажет, что делать.') : s.step < 12 ? (EN ? "The Link Mines are to the east. Anchor will tell you what to do. Good luck, Keeper!" : 'Шахты Ссылок на востоке. Анкор подскажет, что делать. Удачи, Хранитель!') : s.step < 16 ? (EN ? "The Speed Tower is to the west. Engineer Ping will tell you what to do." : 'Башня Скорости на западе. Инженер Пинг подскажет, что делать.') : s.step < 20 ? (EN ? "The Library is behind the mill. Librarian Schema will tell you what to do." : 'Библиотека за мельницей. Библиотекарь Схема подскажет, что делать.') : (EN ? "The Observatory is southwest of the square. Geo the Cartographer will tell you what to do." : 'Обсерватория к юго-западу от площади. Картограф Гео подскажет, что делать.'));
   talk([{s:EL, t:hint}]);
 }
 function talkRedirect() {
@@ -2320,11 +2812,15 @@ function oreAct(o) {
 }
 function leverAct(l) {
   if (s.step < 9) return talk([{s:(EN ? "Lever" : 'Стрелка'), t:(EN ? "The lever is rusted. Talk to Anchor the Gnome first." : 'Стрелка заржавела. Сначала поговорите с гномом Анкором.')}]);
+  if (s.step === 9 && s.levers.length >= 3) return matchGame(ANCHORGAME, leverDone);
   if (s.levers.includes(l.id)) return talk([{s:(EN ? "Lever" : 'Стрелка'), t:(EN ? `The link "${esc(l.w)}" already works. ${l.n}` : `Ссылка «${esc(l.w)}» уже работает. ${l.n}`)}]);
   s.levers.push(l.id); setLever(l, true); beep(440, .12, 'square', .05, 660);
-  if (s.levers.length >= 3) talk([{s:(EN ? "Lever" : 'Стрелка'), t:`«${esc(l.w)}». ${l.n}`}, {s:AN + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "All pages are connected! Hear that rumble? The doors of the <b>Spam Dragon's Lair</b> at the end of the mine have opened. His power is the link farm towers. Disavow them and dodge the spam balls!" : 'Все страницы связаны! Слышишь грохот? Это открылись двери <b>Логова Спам-Дракона</b> в конце шахты. Его сила — башни фермы ссылок. Отклоняй их и уворачивайся от спам-шаров!')}],
-    () => { setStep(10); doorG.visible = false; toast((EN ? "The Lair is open!" : 'Логово открыто!')); });
+  if (s.levers.length >= 3) talk([{s:(EN ? "Lever" : 'Стрелка'), t:`«${esc(l.w)}». ${l.n}`}], () => matchGame(ANCHORGAME, leverDone));
   else { toast(`✔ ${esc(l.w)}. ${l.n}`); hud(); save(); }
+}
+function leverDone() {
+  talk([{s:AN + (EN ? " (echo)" : ' (эхо)'), t:(EN ? "All pages are connected! Hear that rumble? The doors of the <b>Spam Dragon's Lair</b> at the end of the mine have opened. His power is the link farm towers. Disavow them and dodge the spam balls!" : 'Все страницы связаны! Слышишь грохот? Это открылись двери <b>Логова Спам-Дракона</b> в конце шахты. Его сила — башни фермы ссылок. Отклоняй их и уворачивайся от спам-шаров!')}],
+    () => { setStep(10); doorG.visible = false; toast((EN ? "The Lair is open!" : 'Логово открыто!')); });
 }
 function bossIntro() {
   talk([
@@ -2610,6 +3106,11 @@ const inter = [
   {o:ghost, r:3.2, name:'<meta keywords>', verb:() => EN ? 'Talk' : 'Поговорить', act:ghostAct},
   ...graves.map(g => ({o:g.g, r:2.4, name:'R.I.P. ' + g.w, verb:() => EN ? 'Read' : 'Прочитать', act:() => talk([{s:'R.I.P. ' + g.w, t:g.n}])})),
   {o:fox, r:2.6, name:FX, verb:() => EN ? 'Pet' : 'Погладить', act:foxAct, off:() => !fox.visible || foxJump >= 0},
+  {o:npcs.ab.g, r:3.4, name:AB, verb:(EN ? "Talk" : 'Поговорить'), act:talkAb},
+  {o:npcs.tit.g, r:3.2, name:(EN ? "Scribe Tick" : 'Писец Тит'), verb:(EN ? "Talk" : 'Поговорить'), act:scribeAct},
+  {o:npcs.tot.g, r:3.2, name:(EN ? "Scribe Tock" : 'Писец Тот'), verb:(EN ? "Talk" : 'Поговорить'), act:scribeAct},
+  {o:qBoard, r:3.4, name:(EN ? "Query board" : 'Доска запросов'), verb:() => s.step === 31 ? (EN ? 'Sort' : 'Разложить') : (EN ? 'Read' : 'Прочитать'), act:boardAct7},
+  ...books.map(b => ({o:b.g, r:2.6, name:b.w, verb:(EN ? "Open" : 'Открыть'), act:() => bookAct(b), off:() => s.bk.includes(b.id)})),
   {o:npcs.vit.g, r:3.4, name:VT, verb:(EN ? "Talk" : 'Поговорить'), act:talkVit},
   ...travs.map(tr => ({o:tr.n.g, r:3.2, name:tr.name, verb:() => s.step === 28 && !s.trv.includes(tr.i) ? (EN ? 'Help' : 'Помочь') : (EN ? 'Talk' : 'Поговорить'), act:() => trvAct(tr)})),
   ...stalls.map(st => ({o:st.g, r:3.6, name:st.head, verb:(EN ? "Inspect" : 'Разобраться'), act:() => stallAct(st), off:() => s.flt.includes(st.id)})),
@@ -2650,10 +3151,11 @@ function placeCrawler() {
   c.g.position.set(x, H(x, z), z); c.col.x = x; c.col.z = z;
 }
 function needs(id) {
-  return {vit:s.step === 25 || s.step === 29, trv0:s.step === 28 && !s.trv.includes(0), trv1:s.step === 28 && !s.trv.includes(1), trv2:s.step === 28 && !s.trv.includes(2), elder:s.step === 0 || s.step === 5 || s.step === 24, geo:s.step === 20, cust0:s.step === 22 && !s.rev.includes(0), cust1:s.step === 22 && !s.rev.includes(1), cust2:s.step === 22 && !s.rev.includes(2), redirect:s.step === 1, sem:s.step === 2, crawler:false, anchor:s.step === 6 || s.step === 8, ping:s.step === 12, schema:s.step === 16}[id];
+  return {ab:s.step === 30 || s.step === 34, tit:s.step === 32, tot:s.step === 32, vit:s.step === 25 || s.step === 29, trv0:s.step === 28 && !s.trv.includes(0), trv1:s.step === 28 && !s.trv.includes(1), trv2:s.step === 28 && !s.trv.includes(2), elder:s.step === 0 || s.step === 5 || s.step === 24, geo:s.step === 20, cust0:s.step === 22 && !s.rev.includes(0), cust1:s.step === 22 && !s.rev.includes(1), cust2:s.step === 22 && !s.rev.includes(2), redirect:s.step === 1, sem:s.step === 2, crawler:false, anchor:s.step === 6 || s.step === 8, ping:s.step === 12, schema:s.step === 16}[id];
 }
 function target() {
-  let g = {0:npcs.elder.g, 1:npcs.redirect.g, 2:npcs.sem.g, 4:rune, 5:npcs.elder.g, 6:npcs.anchor.g, 7:gate, 8:npcs.anchor.g, 10:doorG, 12:npcs.ping.g, 13:towerDoor, 15:padS, 16:npcs.schema.g, 17:libDoor, 20:npcs.geo.g, 21:obsDoor, 22:obsDoor, 23:obsDoor, 24:npcs.elder.g, 25:npcs.vit.g, 29:npcs.vit.g}[s.step] || null;
+  let g = {0:npcs.elder.g, 1:npcs.redirect.g, 2:npcs.sem.g, 4:rune, 5:npcs.elder.g, 6:npcs.anchor.g, 7:gate, 8:npcs.anchor.g, 10:doorG, 12:npcs.ping.g, 13:towerDoor, 15:padS, 16:npcs.schema.g, 17:libDoor, 20:npcs.geo.g, 21:obsDoor, 22:obsDoor, 23:obsDoor, 24:npcs.elder.g, 25:npcs.vit.g, 29:npcs.vit.g, 30:npcs.ab.g, 31:qBoard, 32:npcs.tit.g, 34:npcs.ab.g}[s.step] || null;
+  if (s.step === 33) g = (books.find(b => !s.bk.includes(b.id)) || {}).g || null;
   if (s.step === 26) g = (stalls.find(st => !s.flt.includes(st.id)) || {}).g || null;
   if (s.step === 27) g = s.oi ? (scrolls.find(sc => !s.orc.includes(sc.id)) || {}).g || null : oracle;
   if (s.step === 28) g = (travs.find(tr => !s.trv.includes(tr.i)) || {n:{}}).n.g || null;
@@ -2669,15 +3171,28 @@ function interact() {
 
 function showEnd(ch) {
   ach('ch' + ch); if (!s.errs[ch - 1]) ach('clean');
+  if (ch === 7) {
+    $('endKick').textContent = (EN ? "Chapter 7 complete" : 'Глава 7 пройдена'); $('endH').textContent = (EN ? "Chronicler of the SERP" : 'Летописец Выдачи');
+    $('endBody').innerHTML = (EN ? `<p>The bakery blog brings readers who become customers: articles answer real questions, the scribes made peace, the old books shine again, and topics are linked into a cluster.</p>
+  <div class="stats"><div><b>7</b><span>chapters complete</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>SEO lessons in the journal</span></div><div><b>${s.trust}</b><span>search engine trust</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">What you mastered: <b>search intent</b>, <b>cannibalization</b>, <b>updating and expanding content</b>, why mass pages are spam, and <b>topic clusters</b>. Thanks for playing! All the lessons are in the journal (J key).</p>` : `<p>Блог пекарни приводит читателей, которые становятся покупателями: статьи отвечают на настоящие вопросы, писцы помирились, старые книги снова сияют, а темы связаны в кластер.</p>
+  <div class="stats"><div><b>7</b><span>глав пройдено</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>уроков SEO в журнале</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
+  ${snippet()}
+  <p style="margin-top:12px">Что вы освоили: <b>намерение поиска</b>, <b>каннибализацию</b>, <b>обновление и наполнение контента</b>, почему массовые страницы — спам, и <b>кластеры тем</b>. Спасибо за игру! Все уроки собраны в журнале (клавиша J).</p>`);
+    $('end').hidden = false; playing = false;
+    [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, .35, 'triangle', .06), i * 140));
+    return;
+  }
   if (ch === 6) {
     $('endKick').textContent = (EN ? "Chapter 6 complete" : 'Глава 6 пройдена'); $('endH').textContent = (EN ? "The Market Quarter is open" : 'Торговый квартал открыт');
     $('endBody').innerHTML = (EN ? `<p>The bakery's online shop is open: the catalog with filters is in the index, the Answer Oracle quotes your pages, and travelers find the site in their own language.</p>
   <div class="stats"><div><b>6</b><span>chapters complete</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>SEO lessons in the journal</span></div><div><b>${s.trust}</b><span>search engine trust</span></div></div>
   ${snippet()}
-  <p style="margin-top:12px">What you mastered: <b>filters and pagination</b> without crawl traps, <b>AI answers</b> in search and <b>international SEO</b> with hreflang. Thanks for playing! All the lessons are in the journal (J key).</p>` : `<p>Интернет-лавка пекарни работает: каталог с фильтрами в индексе, Оракул Ответов цитирует ваши страницы, а путешественники находят сайт на своём языке.</p>
+  <p style="margin-top:12px">What you mastered: <b>filters and pagination</b> without crawl traps, <b>AI answers</b> in search and <b>international SEO</b> with hreflang. And chapter 7 awaits: Chronicler Paragraph is waiting at the Scriptorium across the river. All the lessons are in the journal (J key).</p>` : `<p>Интернет-лавка пекарни работает: каталог с фильтрами в индексе, Оракул Ответов цитирует ваши страницы, а путешественники находят сайт на своём языке.</p>
   <div class="stats"><div><b>6</b><span>глав пройдено</span></div><div><b>${LESSONS.filter(l => typeof l[0] !== "string").length}</b><span>уроков SEO в журнале</span></div><div><b>${s.trust}</b><span>доверие поисковика</span></div></div>
   ${snippet()}
-  <p style="margin-top:12px">Что вы освоили: <b>фильтры и пагинацию</b> без краулинговых ловушек, <b>ИИ-ответы</b> в поиске и <b>международное SEO</b> с hreflang. Спасибо за игру! Все уроки собраны в журнале (клавиша J).</p>`);
+  <p style="margin-top:12px">Что вы освоили: <b>фильтры и пагинацию</b> без краулинговых ловушек, <b>ИИ-ответы</b> в поиске и <b>международное SEO</b> с hreflang. А впереди глава 7: за рекой, в Скриптории, ждёт Летописец Абзац. Все уроки собраны в журнале (клавиша J).</p>`);
     $('end').hidden = false; playing = false;
     [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, .35, 'triangle', .06), i * 140));
     return;
@@ -2829,6 +3344,7 @@ function update(dt, t) {
   if (jumpV || jumpY > 0) { jumpY += jumpV * dt; jumpV -= 22 * dt; if (jumpY <= 0) { jumpY = 0; jumpV = 0; } }
   p.y = ground(p.x, p.z) + jumpY;
   walkT += dt * (mv ? mv * 1.5 : 0);
+  ambUpdate(dt, wasMine | 0, p, mv, t); petUpdate(dt, t);
   const sw = mv ? Math.sin(walkT) * .7 : 0;
   P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * .8; P.armR.rotation.x = sw * .8;
   if (jumpY > 0) { P.legL.rotation.x = -.6; P.legR.rotation.x = .3; P.armL.rotation.x = P.armR.rotation.x = -1.2; }
@@ -2857,7 +3373,7 @@ function update(dt, t) {
   }
   camera.position.set(cx, Math.max(camT.y + Math.sin(pitch) * dist, ground(cx, cz) + .7), cz);
   lookUp += ((finaleCam ? 7 : 0) - lookUp) * (1 - Math.exp(-2 * dt));
-  talkShift += ((dlg && innerHeight > innerWidth * 1.2 ? 2.2 : 0) - talkShift) * (1 - Math.exp(-4 * dt));
+  talkShift += (((dlg || wardOn) && innerHeight > innerWidth * 1.2 ? 2.2 : 0) - talkShift) * (1 - Math.exp(-4 * dt));
   if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT.x, camT.y + lookUp - talkShift, camT.z);
   sun.position.set(p.x + 30, p.y + 50, p.z + 20); sun.target.position.copy(p);
 
@@ -3097,6 +3613,8 @@ function apply(keepPos) {
   boards.forEach(b => setBoard5(b, s.nap.includes(b.id)));
   custs.forEach(c => setCust(c, s.rev.includes(c.id)));
   screens.forEach(sc => setScreen(sc, s.gsc.includes(sc.id)));
+  books.forEach(b => setBook(b, s.bk.includes(b.id)));
+  { const f = qBoard.userData.face; f.material.map.dispose(); f.material.map = stallTex(EN ? 'Query board' : 'Доска запросов', s.step > 31 ? (EN ? '📖 learn → articles · 🛒 buy → products · 📍 place → map' : '📖 узнать → статьи · 🛒 купить → товары · 📍 место → карта') : (EN ? 'how to store bread? · order a cake · bakery near me' : 'как хранить хлеб? · заказать торт · пекарня рядом'), s.step > 31); f.material.needsUpdate = true; }
   stalls.forEach(st => setStall(st, s.flt.includes(st.id))); scrolls.forEach(sc => setScroll(sc, s.orc.includes(sc.id))); travs.forEach(tr => setTrv(tr, s.trv.includes(tr.i)));
   rockets.length = 0; fwShow = false; finaleCam = false;
   wasMine = null;
@@ -3116,7 +3634,7 @@ function apply(keepPos) {
 }
 function restore(d) {
   s = Object.assign(JSON.parse(JSON.stringify(DEF)), d || {});
-  s.step = Math.max(0, Math.min(30, s.step | 0));
+  s.step = Math.max(0, Math.min(35, s.step | 0));
   s.fix = Array.isArray(s.fix) ? s.fix.filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < 5 && a.indexOf(n) === i) : [];
   s.got = Array.isArray(s.got) ? s.got.filter(n => crystals[n] && crystals[n].good) : [];
   s.bad = Array.isArray(s.bad) ? s.bad.filter(n => crystals[n] && !crystals[n].good) : [];
@@ -3127,11 +3645,11 @@ function restore(d) {
   s.eggs = Array.isArray(s.eggs) ? s.eggs.filter((k, i, a) => ['orphan', 'ghost', 'fox', 'robots'].includes(k) && a.indexOf(k) === i) : [];
   s.ach = Array.isArray(s.ach) ? s.ach.filter((k, i, a) => ACH.some(x => x[0] === k) && a.indexOf(k) === i) : [];
   s.seen = Array.isArray(s.seen) ? s.seen.filter((k, i, a) => Number.isInteger(k) && k >= 0 && k < PLACES.length && a.indexOf(k) === i) : [];
-  s.errs = Array.from({length:6}, (_, i) => Math.max(0, (Array.isArray(s.errs) ? s.errs[i] : 0) | 0));
+  s.errs = Array.from({length:7}, (_, i) => Math.max(0, (Array.isArray(s.errs) ? s.errs[i] : 0) | 0));
   s.jumps = Math.max(0, s.jumps | 0); s.hit11 = s.hit11 ? 1 : 0;
   s.fox = Math.max(0, Math.min(5, s.fox | 0)); s.orphan = Math.max(0, Math.min(2, s.orphan | 0));
   s.nap = ids(s.nap, boards); s.rev = ids(s.rev, custs); s.gsc = ids(s.gsc, screens);
-  s.flt = ids(s.flt, stalls); s.orc = ids(s.orc, scrolls); s.trv = ids(s.trv, travs); s.oi = s.oi ? 1 : 0;
+  s.flt = ids(s.flt, stalls); s.orc = ids(s.orc, scrolls); s.trv = ids(s.trv, travs); s.oi = s.oi ? 1 : 0; s.bk = ids(s.bk, books);
   if (typeof s.px !== 'number' || typeof s.pz !== 'number') { s.px = 0; s.pz = 16; }
   apply();
 }
@@ -3164,7 +3682,11 @@ const LESSONS = [
   [24, (EN ? "Webmaster panel" : 'Панель вебмастера'), (EN ? "Impressions, clicks, CTR and indexing errors. Many impressions and few clicks — improve the snippet. A sudden drop to zero — look for noindex and robots.txt." : 'Показы, клики, CTR и ошибки индексации. Много показов и мало кликов — улучшай сниппет. Резкое падение до нуля — ищи noindex и robots.txt.')],
   [27, (EN ? "Filters and pagination" : 'Фильтры и пагинация'), (EN ? "Filters people search for become landing pages. Sorting and duplicates get a canonical to the main page. Endless combinations are closed to crawling. Keep ?page=2 open, with a canonical to itself." : 'Фильтры со спросом — в посадочные страницы. Сортировкам и дублям — canonical на основную. Бесконечные сочетания закрывают от обхода. Страницы ?page=2 оставляй открытыми, с canonical на себя.')],
   [28, (EN ? "AI answers in search" : 'ИИ-ответы в поиске'), (EN ? "AI answers quote indexed pages that state the answer plainly, have structure (headings, lists, FAQ) and checkable facts with an author. Hidden prompts for AI are manipulation." : 'Нейросеть цитирует страницы из индекса, где ответ сказан прямо, есть структура (заголовки, списки, FAQ) и проверяемые факты с автором. Скрытые подсказки для ИИ — манипуляция.')],
-  [29, (EN ? "International SEO" : 'Международное SEO'), (EN ? "Each language version gets its own address (/de/), hreflang with language and country codes (es-MX), links between all versions both ways, and x-default. Don't force-redirect people by IP." : 'Свой адрес для каждой языковой версии (/de/), hreflang с кодами языка и страны (es-MX), взаимные ссылки между версиями и x-default. Не перекидывай людей насильно по IP.')]
+  [29, (EN ? "International SEO" : 'Международное SEO'), (EN ? "Each language version gets its own address (/de/), hreflang with language and country codes (es-MX), links between all versions both ways, and x-default. Don't force-redirect people by IP." : 'Свой адрес для каждой языковой версии (/de/), hreflang с кодами языка и страны (es-MX), взаимные ссылки между версиями и x-default. Не перекидывай людей насильно по IP.')],
+  [32, (EN ? "Search intent" : 'Намерение поиска'), (EN ? "Informational queries (learn) need articles, commercial ones (buy) need product pages, local ones (find a place) need the map profile." : 'Информационным запросам (узнать) нужны статьи, коммерческим (купить) — страницы товаров, локальным (найти место) — карточка на картах.')],
+  [33, (EN ? "Cannibalization" : 'Каннибализация'), (EN ? "Two pages targeting one query get in each other's way. Merge them into one strong page and 301 the weaker one." : 'Две страницы под один запрос мешают друг другу. Объедини их в одну сильную и поставь 301 со слабой.')],
+  [34, (EN ? "Content freshness and quality" : 'Свежесть и качество контента'), (EN ? "Update outdated content at the same address, expand or merge thin pages. Mass look-alike pages made for search are spam, whoever wrote them." : 'Устаревшее обновляй на том же адресе, тонкое наполняй или объединяй. Массовые однотипные страницы ради поиска — спам, кем бы они ни были написаны.')],
+  [35, (EN ? "Topic clusters" : 'Кластеры тем'), (EN ? "A hub page on a big topic plus articles on subtopics, linked by meaning. It shows the depth of your expertise." : 'Хаб-страница по большой теме и статьи по подтемам, связанные ссылками по смыслу. Так видна глубина экспертизы.')]
 ];
 let jWas = false;
 function openJournal() {
@@ -3187,7 +3709,23 @@ addEventListener('keydown', e => {
 let musicOn = true;
 try { musicOn = localStorage.getItem('hranitel-music') !== '0'; } catch (e) {}
 let mT = 0, mStep = 0;
-const SCALES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 4, 7, 11], [0, 2, 3, 7, 9], [0, 2, 5, 7, 9]], ROOTS = [261.6, 196, 293.7, 220, 174.6];
+const SCALES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 4, 7, 11], [0, 2, 3, 7, 9], [0, 2, 5, 7, 9], [0, 2, 4, 5, 7], [0, 3, 5, 7, 10]], ROOTS = [261.6, 196, 293.7, 220, 174.6, 329.6, 220];
+const MUS = [
+  {beat:.34, lead:'triangle', bass:'sine', v:.016},
+  {beat:.42, lead:'square', bass:'triangle', v:.008},
+  {beat:.2, lead:'sawtooth', bass:'square', v:.006},
+  {beat:.4, lead:'sine', bass:'sine', v:.02},
+  {beat:.5, lead:'sine', bass:'triangle', v:.018},
+  {beat:.26, lead:'square', bass:'triangle', v:.009},
+  {beat:.55, lead:'sine', bass:'sine', v:.012}
+];
+function musZone() {
+  const z = Math.max(0, wasMine | 0);
+  if (z) return z;
+  const p = player.position;
+  if (Math.hypot(p.x - MX, p.z - MZ) < 22) return 5;
+  return nightK > .5 ? 6 : 0;
+}
 const MEL = [0, 2, 4, 2, 1, 3, 4, 6, 5, 4, 2, 3, 1, 2, 0, -1];
 function tone(f, t0, d, v, type) {
   const o = AC.createOscillator(), g = AC.createGain();
@@ -3197,12 +3735,13 @@ function tone(f, t0, d, v, type) {
 }
 setInterval(() => {
   if (!AC || !musicOn || AC.state !== 'running' || document.hidden) return;
-  const z = Math.max(0, wasMine | 0), sc = SCALES[z], r = ROOTS[z], beat = z === 1 && s.step === 11 ? .22 : .34;
+  const z = musZone(), sc = SCALES[z], r = ROOTS[z], mu = MUS[z], beat = z === 1 && s.step === 11 ? .22 : mu.beat;
   if (mT < AC.currentTime) mT = AC.currentTime + .05;
   while (mT < AC.currentTime + .7) {
     const i = mStep % 16, dg = MEL[i];
-    if (dg >= 0 && (i % 2 === 0 || Math.sin(mStep * 1.7) > -.3)) { const semi = sc[dg % 5] + 12 * Math.floor(dg / 5); tone(r * 2 ** (semi / 12), mT, beat * 1.6, .016, 'triangle'); }
-    if (i % 8 === 0) { const deg = [0, 3, 4, 2][Math.floor(mStep / 16) % 4]; tone(r / 2 * 2 ** (sc[deg] / 12), mT, beat * 7, .022, 'sine'); }
+    if (dg >= 0 && (i % 2 === 0 || Math.sin(mStep * 1.7) > -.3)) { const semi = sc[dg % 5] + 12 * Math.floor(dg / 5); tone(r * 2 ** (semi / 12), mT, beat * 1.6, mu.v, mu.lead); }
+    if (i % 8 === 0) { const deg = [0, 3, 4, 2][Math.floor(mStep / 16) % 4]; tone(r / 2 * 2 ** (sc[deg] / 12), mT, beat * 7, .022, mu.bass); }
+    if (z === 5 && i % 4 === 2) tone(r * 2 ** (sc[(Math.floor(mStep / 4) + 2) % 5] / 12), mT, beat * .8, .007, 'triangle');
     mT += beat; mStep++;
   }
 }, 150);
@@ -3229,21 +3768,22 @@ $('bStart').addEventListener('click', begin);
 $('bLang').addEventListener('click', () => { try { localStorage.setItem('hranitel-lang', EN ? 'ru' : 'en'); } catch (e) {} location.reload(); });
 function chapterState(ch) {
   const d = JSON.parse(JSON.stringify(DEF));
-  d.step = [0, 6, 12, 16, 20, 25][ch - 1];
+  d.step = [0, 6, 12, 16, 20, 25, 30][ch - 1];
   if (ch > 1) { d.got = crystals.filter(c => c.good).map(c => c.id); d.title = (EN ? "The Mill Bakery — sourdough bread and custom cakes" : 'Пекарня у Мельницы — хлеб на закваске и торты на заказ'); d.desc = (EN ? "Sourdough baked fresh every morning from 7:00. Custom cakes in 24 hours, delivery across the district. Come on in!" : 'Печём хлеб на закваске каждое утро с 7:00. Торты на заказ за 24 часа, доставка по району. Заходите!'); }
   if (ch > 2) { d.ore = ores.filter(o => o.good).map(o => o.id); d.levers = levers.map(l => l.id); d.towers = towers.map(w => w.id); }
   if (ch > 3) d.fix = fixes.map(f => f.id);
   if (ch > 4) { d.mir = mirrors.map(m => m.id); d.stamps = stamps.filter(x => x.good).map(x => x.id); d.eeat = eeat.map(e => e.id); }
   if (ch > 5) { d.nap = boards.map(b => b.id); d.rev = custs.map(c => c.id); d.gsc = screens.map(x => x.id); }
+  if (ch > 6) { d.flt = stalls.map(x => x.id); d.orc = scrolls.map(x => x.id); d.oi = 1; d.trv = travs.map(x => x.i); }
   return d;
 }
 document.querySelectorAll('#chs button').forEach(b => b.addEventListener('click', () => {
   const ch = +b.dataset.ch;
   if (s.step > 0 && !confirm((EN ? "Start from chapter " : 'Начать с главы ') + ch + (EN ? "? Your current progress will be replaced." : '? Текущий прогресс заменится.'))) return;
-  restore(chapterState(ch)); save(); begin();
+  restore(Object.assign(chapterState(ch), {ach:s.ach, jumps:s.jumps, seen:s.seen})); save(); begin();
   if (ch > 1) toast((EN ? "Chapter " : 'Глава ') + ch + '. ' + quest());
 }));
-$('bReset').addEventListener('click', () => { restore(DEF); save(); begin(); });
+$('bReset').addEventListener('click', () => { restore(Object.assign(JSON.parse(JSON.stringify(DEF)), {ach:s.ach, jumps:s.jumps, seen:s.seen})); save(); begin(); });
 
 function boot(d) {
   let data = d && typeof d.step === 'number' ? d : null;
