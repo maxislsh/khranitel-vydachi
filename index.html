@@ -88,14 +88,41 @@ kbd{font:600 13px Rubik,sans-serif;background:rgba(255,255,255,.14);border-radiu
  #act:not([hidden]){display:block}
  #prompt{bottom:170px}
 }
-@media (max-width:700px){
- #rank{width:auto;left:10px;top:10px;padding:8px 12px}
- #rank .pg b{font-size:32px}
- #pips{width:150px}
- #quest{left:10px;right:auto;top:auto;bottom:auto;top:118px;width:min(300px,calc(100vw - 20px));padding:8px 12px}
+@media (pointer:coarse), (max-width:700px), (max-height:500px){
+ #rank{left:8px;top:8px;padding:6px 10px;width:auto}
+ #rank .site{display:none}
+ #rank .pg{margin:0 0 4px;gap:6px}
+ #rank .pg b{font-size:26px}
+ #rank .pg span{font-size:12px}
+ #pips{width:120px;gap:2px}
+ #pips i{height:5px}
+ #rank .tr{margin-top:4px;font-size:11px}
+ #quest{right:8px;top:8px;padding:6px 10px;width:min(250px,calc(100vw - 172px))}
+ #quest h2{font-size:12px;margin:0 0 2px}
+ #quest p{font-size:13px;line-height:1.35}
  #quest .hint{display:none}
- #toast{top:auto;bottom:220px;max-width:88vw}
+ #nav{font-size:12px;margin-top:3px}
+ .qbtn{min-height:30px;padding:3px 10px;font-size:12px;margin-top:5px}
+ #dlg{padding:10px 14px;max-height:42vh;bottom:8px;width:calc(100vw - 16px)}
+ #dname{font-size:13px;margin-bottom:4px}
+ #dtext{font-size:15px;line-height:1.4}
+ #dch{gap:6px;margin-top:8px}
+ #dch button{min-height:38px;padding:6px 10px;font-size:14px}
+ #dnext{min-height:38px;padding:6px 14px;margin-top:6px}
+ .serp{padding:8px 10px;margin-top:6px}
+ .serp .t{font-size:16px}
+ #toast{font-size:13px;padding:6px 12px;top:auto;bottom:190px;max-width:88vw}
+ #joy{width:110px;height:110px;left:16px;bottom:16px}
+ #knob{left:30px;top:30px}
+ #act{width:72px;height:72px;right:16px;bottom:22px}
+ #prompt{bottom:140px;font-size:14px}
 }
+@media (max-height:500px){
+ #dlg{left:auto;right:8px;transform:none;width:min(54vw,560px);max-height:calc(100vh - 16px)}
+ #toast{bottom:auto;top:8px;max-width:40vw}
+ #prompt{bottom:16px}
+}
+body.talking #joy{display:none!important}
 @media (prefers-reduced-motion:reduce){#rank.pulse{animation:none}}
 </style>
 </head>
@@ -1305,7 +1332,7 @@ const fw = new THREE.Points(fwGeo, new THREE.PointsMaterial({size:.8, map:dotTex
 fw.frustumCulled = false; fw.visible = false; scene.add(fw);
 const FWCOL = [[1, .4, .25], [1, .8, .25], [.35, .85, 1], [.5, 1, .45], [1, .45, .85], [.75, .55, 1]];
 const rockets = [];
-let fwI = 0, fwNext = 0, fwShow = false, finaleCam = false, lookUp = 0;
+let talkShift = 0, fwI = 0, fwNext = 0, fwShow = false, finaleCam = false, lookUp = 0;
 function fwSpawn(x, y, z, vx, vy, vz, life, c, k) {
   const i = fwI; fwI = (fwI + 1) % FWN;
   fwP[i * 3] = x; fwP[i * 3 + 1] = y; fwP[i * 3 + 2] = z;
@@ -1647,6 +1674,7 @@ function show() {
   $('dname').textContent = L.s;
   $('dtext').innerHTML = typeof L.t === 'function' ? L.t() : L.t;
   say(L.s, $('dtext').innerHTML);
+  document.body.classList.add('talking');
   const ch = $('dch'); ch.innerHTML = '';
   if (L.q) {
     L.q.forEach((c, k) => {
@@ -1674,7 +1702,7 @@ function next() {
   if (dlg.lines[dlg.i].q && dlg.i + 1 >= dlg.lines.length) return;
   dlg.i++;
   if (dlg.i >= dlg.lines.length) {
-    const d = dlg.done; dlg = null; $('dlg').hidden = true; hush();
+    const d = dlg.done; dlg = null; $('dlg').hidden = true; hush(); document.body.classList.remove('talking');
     if (d) d();
     hud(); save();
   } else show();
@@ -2382,7 +2410,8 @@ function update(dt, t) {
   }
   camera.position.set(cx, Math.max(camT.y + Math.sin(pitch) * dist, ground(cx, cz) + .7), cz);
   lookUp += ((finaleCam ? 7 : 0) - lookUp) * (1 - Math.exp(-2 * dt));
-  if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT.x, camT.y + lookUp, camT.z);
+  talkShift += ((dlg && innerHeight > innerWidth * 1.2 ? 2.2 : 0) - talkShift) * (1 - Math.exp(-4 * dt));
+  if (p.z > 472) camera.lookAt(camT.x, camT.y + 2.2, camT.z); else camera.lookAt(camT.x, camT.y + lookUp - talkShift, camT.z);
   sun.position.set(p.x + 30, p.y + 50, p.z + 20); sun.target.position.copy(p);
 
   // мир
