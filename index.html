@@ -80,6 +80,8 @@ kbd{font:600 13px Rubik,sans-serif;background:rgba(255,255,255,.14);border-radiu
 .stats span{font-size:13px;opacity:.85}
 .touch-only{display:none}
 #joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:rgba(29,26,43,.35);border:2px solid rgba(255,255,255,.35);touch-action:none;display:none}
+#joy{opacity:.45;transition:opacity .15s}
+#joy.on{opacity:1}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,140,66,.85)}
 #act{position:fixed;right:22px;bottom:30px;width:84px;height:84px;border-radius:50%;border:0;background:var(--crust);color:var(--ink);font-weight:700;display:none}
 @media (pointer:coarse){
@@ -169,8 +171,8 @@ body.talking #joy{display:none!important}
    <li class="mouse-only">Тяните мышью — вращать камеру</li>
    <li class="mouse-only"><kbd>E</kbd> — говорить, брать</li>
    <li class="mouse-only">Пробел — прыжок или действие рядом с целью</li>
-   <li class="touch-only">Джойстик слева — идти</li>
-   <li class="touch-only">Проведите пальцем — камера</li>
+   <li class="touch-only">Коснитесь слева и ведите пальцем — идти</li>
+   <li class="touch-only">Проведите справа — камера</li>
    <li class="touch-only">Оранжевая кнопка — говорить</li>
   </ul>
   <p id="loadMsg">Загружаем мир…</p>
@@ -207,7 +209,7 @@ body.talking #joy{display:none!important}
 <script>
 const EN = (() => { try { const v = localStorage.getItem('hranitel-lang'); if (v) return v === 'en'; } catch (e) {} return !/^(ru|uk|be|kk)/i.test(navigator.language || 'ru'); })();
 if (EN) {
-  const D = {"Пекарня у Мельницы · место в выдаче": "The Mill Bakery · search position", "стр.": "page", "позиция 97": "position 97", "Доверие поисковика:": "Search engine trust:", "Загрузка сайта:": "Site load time:", "9,8 с": "9.8 s", "Задание": "Quest", "Поговорите со Старейшиной Индексом": "Talk to Elder Index", "WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика · M — музыка · V — озвучка · пробел — прыжок": "WASD — walk · Shift — run · mouse — camera · E — action · G — graphics · M — music · V — voice · space — jump", "Журнал знаний · J": "Knowledge journal · J", "Далее ▸": "Next ▸", "Говорить": "Talk", "Пять глав · Лес, Шахты, Башня Скорости, Библиотека и Обсерватория": "Five chapters · Forest, Mines, Speed Tower, Library and Observatory", "Хранитель Выдачи": "Keeper of the SERP", "В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки и выведите пекарню на карту в Обсерватории.": "In the Internet Kingdom every site is a town, and the search results decide who prospers. Your village, the Mill Bakery, fell from page one to page ten. Fix the bridge, gather keywords and bring it back to the top, defeat the Spam Dragon in the Link Mines, speed up the site in the Speed Tower, chase the doubles out of the Library and put the bakery on the map in the Observatory.", "или стрелки — идти": "or arrows — walk", "— бежать": "— run", "Тяните мышью — вращать камеру": "Drag with the mouse — rotate camera", "— говорить, брать": "— talk, pick up", "Пробел — прыжок или действие рядом с целью": "Space — jump, or act next to a target", "Джойстик слева — идти": "Left joystick — walk", "Проведите пальцем — камера": "Swipe — camera", "Оранжевая кнопка — говорить": "Orange button — talk", "Загружаем мир…": "Loading the world…", "Начать": "Start", "Начать заново": "Restart", "Графика: высокая": "Graphics: high", "Музыка: вкл": "Music: on", "Озвучка: выкл": "Voice: off", "English": "Русский", "Начать с главы:": "Start from chapter:", "1 · Лес": "1 · Forest", "2 · Шахты": "2 · Mines", "3 · Башня": "3 · Tower", "4 · Библиотека": "4 · Library", "5 · Обсерватория": "5 · Observatory", "Журнал Хранителя": "Keeper's Journal", "Что вы узнали о SEO": "What you learned about SEO", "Закрыть": "Close", "Глава 1 пройдена": "Chapter 1 complete", "Снова на первой странице": "Back on page one", "Гулять дальше": "Keep exploring"};
+  const D = {"Пекарня у Мельницы · место в выдаче": "The Mill Bakery · search position", "стр.": "page", "позиция 97": "position 97", "Доверие поисковика:": "Search engine trust:", "Загрузка сайта:": "Site load time:", "9,8 с": "9.8 s", "Задание": "Quest", "Поговорите со Старейшиной Индексом": "Talk to Elder Index", "WASD — идти · Shift — бег · мышь — камера · E — действие · G — графика · M — музыка · V — озвучка · пробел — прыжок": "WASD — walk · Shift — run · mouse — camera · E — action · G — graphics · M — music · V — voice · space — jump", "Журнал знаний · J": "Knowledge journal · J", "Далее ▸": "Next ▸", "Говорить": "Talk", "Пять глав · Лес, Шахты, Башня Скорости, Библиотека и Обсерватория": "Five chapters · Forest, Mines, Speed Tower, Library and Observatory", "Хранитель Выдачи": "Keeper of the SERP", "В Интернет-королевстве каждый сайт — это город, а выдача поисковика решает, кто процветает. Ваша деревня, «Пекарня у Мельницы», упала с первой страницы на десятую. Почините мост, соберите ключевые слова и верните её наверх, одолейте Спам-Дракона в Шахтах Ссылок, разгоните сайт в Башне Скорости, прогоните двойников из Библиотеки и выведите пекарню на карту в Обсерватории.": "In the Internet Kingdom every site is a town, and the search results decide who prospers. Your village, the Mill Bakery, fell from page one to page ten. Fix the bridge, gather keywords and bring it back to the top, defeat the Spam Dragon in the Link Mines, speed up the site in the Speed Tower, chase the doubles out of the Library and put the bakery on the map in the Observatory.", "или стрелки — идти": "or arrows — walk", "— бежать": "— run", "Тяните мышью — вращать камеру": "Drag with the mouse — rotate camera", "— говорить, брать": "— talk, pick up", "Пробел — прыжок или действие рядом с целью": "Space — jump, or act next to a target", "Коснитесь слева и ведите пальцем — идти": "Touch the left side and slide — walk", "Проведите справа — камера": "Swipe on the right — camera", "Оранжевая кнопка — говорить": "Orange button — talk", "Загружаем мир…": "Loading the world…", "Начать": "Start", "Начать заново": "Restart", "Графика: высокая": "Graphics: high", "Музыка: вкл": "Music: on", "Озвучка: выкл": "Voice: off", "English": "Русский", "Начать с главы:": "Start from chapter:", "1 · Лес": "1 · Forest", "2 · Шахты": "2 · Mines", "3 · Башня": "3 · Tower", "4 · Библиотека": "4 · Library", "5 · Обсерватория": "5 · Observatory", "Журнал Хранителя": "Keeper's Journal", "Что вы узнали о SEO": "What you learned about SEO", "Закрыть": "Close", "Глава 1 пройдена": "Chapter 1 complete", "Снова на первой странице": "Back on page one", "Гулять дальше": "Keep exploring"};
   document.documentElement.lang = 'en'; document.title = 'Keeper of the SERP';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const ns = []; while (w.nextNode()) ns.push(w.currentNode);
@@ -2326,14 +2328,23 @@ addEventListener('keyup', e => { K[e.code] = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; });
 
 let drag = null;
-canvas.addEventListener('pointerdown', e => { if (drag) return; drag = {id:e.pointerId, x:e.clientX, y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && jid === null && e.clientX < innerWidth * .5 && playing && !dlg) {
+    jid = e.pointerId; canvas.setPointerCapture(jid);
+    const w = jz.offsetWidth || 110;
+    jz.style.left = (e.clientX - w / 2) + 'px'; jz.style.top = (e.clientY - w / 2) + 'px'; jz.style.bottom = 'auto';
+    jz.classList.add('on'); jmove(e); return;
+  }
+  if (drag) return; drag = {id:e.pointerId, x:e.clientX, y:e.clientY}; canvas.setPointerCapture(e.pointerId);
+});
 canvas.addEventListener('pointermove', e => {
+  if (e.pointerId === jid) return jmove(e);
   if (!drag || drag.id !== e.pointerId) return;
   yaw -= (e.clientX - drag.x) * .006;
   pitch = Math.min(1.25, Math.max(.08, pitch + (e.clientY - drag.y) * .004));
   drag.x = e.clientX; drag.y = e.clientY;
 });
-const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+const endDrag = e => { if (e.pointerId === jid) return jend(e); if (drag && drag.id === e.pointerId) drag = null; };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', e => { dist = Math.min(16, Math.max(4, dist + e.deltaY * .01)); e.preventDefault(); }, {passive:false});
@@ -2348,9 +2359,9 @@ function jmove(e) {
   kn.style.transform = `translate(${dx}px,${dy}px)`;
   joy.x = dx / m; joy.y = -dy / m;
 }
-jz.addEventListener('pointerdown', e => { jid = e.pointerId; jz.setPointerCapture(jid); jmove(e); });
+jz.addEventListener('pointerdown', e => { if (jid !== null) return; jid = e.pointerId; jz.setPointerCapture(jid); jz.classList.add('on'); jmove(e); });
 jz.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
-const jend = e => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; kn.style.transform = ''; };
+function jend(e) { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; kn.style.transform = ''; jz.classList.remove('on'); jz.style.left = jz.style.top = jz.style.bottom = ''; }
 jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
 $('act').addEventListener('click', interact);
 $('prompt').addEventListener('click', interact);
