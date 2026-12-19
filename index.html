@@ -140,6 +140,21 @@ body.talking #joy{display:none!important}
 .al b{display:block;color:var(--crust);font-family:'Russo One',sans-serif;font-weight:400;font-size:14px;margin:2px 0}
 .al .no{opacity:.38;filter:grayscale(1)}
 @media (pointer:coarse), (max-width:700px), (max-height:500px){ #mm{left:calc(8px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));width:92px;height:92px} }
+.ov{padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+@media (pointer:coarse), (max-width:700px), (max-height:500px){
+ #dlg{bottom:calc(8px + env(safe-area-inset-bottom))}
+ #act{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(190px + env(safe-area-inset-bottom))}
+ #prompt{bottom:calc(140px + env(safe-area-inset-bottom))}
+ #joy{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media (max-height:500px){
+ #dlg{right:calc(8px + env(safe-area-inset-right));max-height:calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #prompt{bottom:calc(16px + env(safe-area-inset-bottom))}
+ #toast{bottom:auto;top:calc(8px + env(safe-area-inset-top))}
+}
+@media (max-width:500px){ .card{padding:18px 18px} #start .card h1{font-size:32px;margin:4px 0 8px} #start .card>p:first-of-type{font-size:14px;line-height:1.4} .card .kick{font-size:13px} #start .keys li{font-size:13px} .btns{gap:8px} .btns button{min-height:42px;padding:8px 14px;font-size:15px} #start .btns #bStart{flex:1 0 100%} }
+@media (max-height:500px){ .card{padding:14px 20px} #start .card h1{font-size:28px;margin:2px 0 6px} #start .card>p:first-of-type,#start .keys{display:none} }
 @media (prefers-reduced-motion:reduce){#rank.pulse{animation:none}}
 </style>
 </head>
